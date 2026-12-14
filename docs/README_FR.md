@@ -8,7 +8,7 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="Licence MIT" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.39%2B-0f172a" height="20" alt="Antigravity 2.33-2.39+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.40%2B-0f172a" height="20" alt="Antigravity 2.33-2.40+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Plateforme" />
   </p>
@@ -318,6 +318,77 @@ Les extensions ci-dessous sont maintenues et publiées indépendamment par des a
 
 ## Historique des versions
 
+### v2.20.6
+
+**Nouveautés**
+- **update** Autoriser la mise à jour du plugin lorsque `~/.gemini` est un dépôt Git de dotfiles via une variable d'environnement (#607, #616)
+
+**Corrections**
+- **ui** Empêcher les tildes simples dans les réponses (comme les plages numériques) d'apparaître barrés tout en conservant le double tilde standard (#618)
+- **perf** Éviter les réécritures complètes répétées du cache d'utilisation et des échantillons de quota en veille (#617)
+- **composer** Convertir les fichiers texte, code et journaux collés localement en références de chemin comme lors du glisser-déposer natif (#597)
+- **translation** Isoler le texte source de la traduction de réflexion et rejeter les réponses détournées pour éviter de corrompre le cache (#604, #610)
+- **subagents** Autoriser le niveau de raisonnement persistent pour GPT-6.3 Astra et le reconnaître dans la détection légère automatique (#605, #613)
+- **i18n** Appliquer le dictionnaire personnalisé (`custom-i18n.json`) aux messages d'accueil et suggestions de la page d'accueil (#614)
+- **windows** Corriger la détection des processus lorsque le nom d'utilisateur Windows contient des caractères non ASCII ou des parenthèses (#606, #615)
+- **privacy** Masquer les en-têtes d'authentification Basic et les clés secrètes d'accès (#570, #571)
+
+### v2.20.5
+
+**Corrections**
+- **accounts** Les comptes et notes sont préservés si la liste des comptes est illisible (#581, #600)
+- **native** Correction des reconnexions en boucle après une longue ouverture de la fenêtre (#572)
+- **macOS / Linux** Correction des échecs de réveil en arrière-plan et des fenêtres intempestives après une mise à niveau sur macOS et Linux (#584)
+- **update** La désactivation des vérifications annule les installations automatiques en attente. Les fenêtres partagent les réglages et signalent moins de faux échecs (#582)
+- **composer** Les modifications conservent les références de fichiers et les sauts de ligne sans écraser le brouillon en cas d’échec du renvoi (#579)
+- **progress** Les outils encore actifs restent visibles et les erreurs et tâches du tour précédent disparaissent (#576)
+- **usage** Prise en compte des nouvelles sessions Orca et correction des noms de modèles et du détail de la consommation (#583, #598, #599)
+- **translation** Les traductions en cours ne remplissent plus le cache après sa suppression (#578)
+- **ui** Les chiffres du bas restent stables, la barre latérale suit la couleur du thème et les statistiques reprennent la taille du texte des menus natifs (#569, #596, #601)
+
+### v2.20.4
+
+**Corrections**
+- **native** Prise en charge d'Antigravity 2.40.0. Après la mise à jour, l'interface du plugin s'affiche de nouveau au lieu de rester bloquée en attente de la fenêtre Antigravity (#573, PR #591)
+
+<details>
+<summary>v2.20.3 / v2.20.0</summary>
+
+### v2.20.3
+
+**Corrections**
+- **codex** Codex du Microsoft Store n'est plus signalé comme non installé quand sa détection prend trop de temps (#568)
+- **update** Les mises à jour dans l'application n'échouent plus à chaque fois avec le message indiquant qu'une mise à jour est en cours (#475)
+
+### v2.20.2
+
+**Corrections**
+- **macos** Les appels d'outils MCP ne sont plus tous bloqués après l'installation sur macOS (#554, PR #562)
+- **ui** Le bouton du mode vocal ne reste plus visible quand l'option pour le masquer est activée (#559, PR #560)
+- **subagents** Suppression du cadre bleu carré autour du champ de saisie de la barre latérale des sous-agents (#553)
+- **launcher** Le message au démarrage donne maintenant la vraie raison, Powertools ne s'est pas chargé avec Antigravity cette fois, au lieu d'annoncer une mise à jour (#547)
+- **ssh** En SSH, un Node distant compatible avec les statistiques est privilégié ; s'il est trop ancien, les statistiques de session demandent Node.js 22.13 ou plus récent (#539)
+- **outline** Les points de navigation de l'aperçu et de la barre latérale ne sont plus décalés dans les conversations avec modifications en ligne ou retours en arrière (#561)
+- **quota** L'estimation à 100 % du quota hebdomadaire n'est plus beaucoup trop basse quand les échantillons sont nombreux (#548)
+- **subagents** Les sous-agents externes limitent les nouvelles tentatives lors de la compaction du contexte ou d'appels d'outils mal formés, et la conversation principale est toujours réveillée si l'hôte MCP s'arrête de façon inattendue (PR #543, PR #556)
+
+### v2.20.1
+
+**Corrections**
+- **settings** Les réglages enregistrés ne sont plus remis par défaut lorsque le fichier n'a pas pu être lu au démarrage, et la vitesse moyenne ne dépasse plus la vitesse maximale affichée (#534)
+- **translate** La traduction IA personnalisée ne répond plus aux résumés d'étapes et de commandes comme à des instructions, n'enregistre plus les traductions vides du raisonnement comme réussies et traduit les blocs de raisonnement tardifs et les questions annexes (`/btw`) (#523, #524, #525, #508)
+- **perf** Correction d'une forte utilisation occasionnelle du processeur en arrière-plan avec la traduction automatique des titres de nouvelles conversations (#491)
+- **update** Les mises à jour interrompues dans l'application sont récupérées, puis la nouvelle version est vérifiée comme réellement active (#477)
+- **edit** Entrée et Échap fonctionnent de nouveau lors de la modification d'un message sur place, et la zone de saisie ne reste plus dans un ancien message (PR #538)
+- **sidebar** Le nom du projet n'est plus répété dans les titres lors du regroupement par projet dans Antigravity 2.39, et le sous-menu de la liste de suivi ne se ferme plus trop tôt (#537, PR #484)
+- **ui** Correction des infobulles décalées des points du sommaire et des anneaux ou titres modifiés qui restaient après la désactivation d'options d'interface (#530, PR #533, PR #502)
+- **i18n** Traduction des menus contextuels système d'Antigravity 2.39 et des derniers libellés en chinois simplifié de l'accueil en chinois traditionnel (PR #486, #497)
+- **subagents** Correction du réveil manquant de la conversation principale à la fin d'un sous-agent externe, des tâches bloquées en cours après un plantage de l'hôte et des autorisations de relance non limitées à la conversation actuelle ; la fenêtre de 1M de DeepSeek V4 est reconnue (#540, #496, #479, PR #483)
+- **progress** Correction du minutage des outils parallèles et des badges en double dans la vue d'ensemble (PR #513)
+- **wsl** Correction de la demande de redémarrage répétée sous WSL2 lorsque appendWindowsPath vaut false (#518)
+- **macos** Correction de la copie de fichiers dont le chemin contient des caractères non ASCII ou des espaces (#507)
+- **accounts** Le motif précis s'affiche en cas d'échec de changement de compte, et les échecs d'accroche au démarrage ou d'actualisation du quota sous Antigravity 2.39 sont récupérés automatiquement (PR #482, #478)
+
 ### v2.20.0
 
 **Nouveautés**
@@ -334,6 +405,8 @@ Les extensions ci-dessous sont maintenues et publiées indépendamment par des a
 - **ui** Aligne le badge `[Tab]` et le bouton d’actualisation (PR #451), harmonise la taille de police du modèle réel et améliore la correspondance Markdown pour la prédiction (#458)
 - **sidecar** Ajoute des horodatages aux journaux d’état (#453), ignore la réparation des lanceurs lorsque désactivé et ajoute un avertissement FAQ au changement automatique de compte (#444)
 - **ssh** Porte le délai après échec d’authentification SSH à 5 minutes avec une aide plus claire pour la configuration des clés (#463)
+
+</details>
 
 <details>
 <summary>Historique Bêta de v2.20.0 (v2.20.0-beta.1 - v2.20.0-beta.23)</summary>

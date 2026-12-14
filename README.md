@@ -8,7 +8,7 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.39%2B-0f172a" height="20" alt="Antigravity 2.33-2.39+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.40%2B-0f172a" height="20" alt="Antigravity 2.33-2.40+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
   </p>
@@ -318,6 +318,77 @@ sh ./install.sh
 
 ## 更新日志
 
+### v2.20.6
+
+**新功能**
+- **update** 支持在 `~/.gemini` 为 Git 仓库的 dotfiles 环境中通过环境变量允许更新插件 (#607, #616)
+
+**问题修复**
+- **ui** 修复回复中出现两个单波浪号（如数值范围）时中间文字被误渲染为删除线的问题，保留标准双波浪号删除线 (#618)
+- **perf** 减少后台空闲状态下用量缓存与额度采样文件的重复全量写入 (#617)
+- **composer** 本地复制粘贴文本、代码或日志等非媒体文件时，对齐原生拖放直接转为路径引用 (#597)
+- **translation** 隔离思维过程翻译的待译文本并拦截异常输出，避免模型误将内容当作指令执行或污染缓存 (#604, #610)
+- **subagents** 支持为 GPT-6.3 Astra 选择 persistent 思考级别并识别轻量推理自动挡位 (#605, #613)
+- **i18n** 修复自定义词典（`custom-i18n.json`）在首页欢迎语和快捷建议上不生效的问题 (#614)
+- **windows** 修复 Windows 用户名包含中文或括号时进程检测失败的问题 (#606, #615)
+- **privacy** 补充对请求头认证信息与访问密钥的脱敏处理 (#570, #571)
+
+### v2.20.5
+
+**问题修复**
+- **accounts** 修复账号清单读取失败时原有账号和备注可能被覆盖的问题 (#581, #600)
+- **native** 修复窗口长时间运行后插件反复断开重连的问题 (#572)
+- **macOS / Linux** 修复 macOS 和 Linux 从旧版升级后后台唤醒失败或意外弹窗的问题 (#584)
+- **update** 关闭自动检查后不再启动排队的自动安装，多窗口同步更新设置，减少误报安装失败 (#582)
+- **composer** 编辑历史消息时保留修改后的文件引用和换行，重发失败不再覆盖输入框草稿 (#579)
+- **progress** 并行工具仍在运行时不再从进度中消失，新一轮不再显示上一轮的错误和任务 (#576)
+- **usage** 补齐新版 Orca 的会话统计，修正历史模型名称和用量明细刷新 (#583, #598, #599)
+- **translation** 清空翻译缓存后，先前发出的请求不再写回旧译文 (#578)
+- **ui** 修复底栏数字跳动和侧栏流光未跟随主题色的问题，统一统计弹窗与原生菜单的字号 (#569, #596, #601)
+
+### v2.20.4
+
+**问题修复**
+- **native** 适配 Antigravity 2.40.0，修复升级后插件界面不出现、一直卡在「等待 Antigravity 窗口」的问题（#573，PR #591）
+
+<details>
+<summary>v2.20.3 / v2.20.0</summary>
+
+### v2.20.3
+
+**问题修复**
+- **codex** 修复检测微软商店版 Codex 时超时，被误报为未安装的问题（#568）
+- **update** 修复应用内更新一直提示「更新正在进行」、无法更新的问题（#475）
+
+### v2.20.2
+
+**问题修复**
+- **macos** 修复 macOS 安装后所有 MCP 工具调用都被拦截的问题（#554，PR #562）
+- **ui** 修复开启「隐藏输入框语音模式按钮」后按钮仍然显示的问题（#559，PR #560）
+- **subagents** 去掉子智能体侧栏输入框聚焦时出现的方形蓝框（#553）
+- **launcher** 启动提示改为说明真实原因：插件这次没有随 Antigravity 一起加载，不再误报「已升级」（#547）
+- **ssh** SSH 远端优先使用支持统计的 Node，版本过旧时在会话统计中提示升级到 Node.js 22.13 或更高（#539）
+- **outline** 修复含原位编辑或回退的会话中，概览和侧栏导航圆点错位的问题（#561）
+- **quota** 修复采样较多时，周额度 100% 推算值严重偏低的问题（#548）
+- **subagents** 外部子智能体在上下文压缩和工具调用格式出错时的重试有了上限；MCP 宿主意外退出后，主会话仍能收到唤醒（PR #543，PR #556）
+
+### v2.20.1
+
+**问题修复**
+- **settings** 修复启动时读取设置失败后，设置被默认值覆盖、重启后被还原的问题，并修复平均速度可能高于峰值速度的问题（#534）
+- **translate** 自定义 AI 翻译不再把步骤和命令摘要当作指令回答；思考过程翻译为空时不再记为成功；较晚加载的思考块和侧栏提问（`/btw`）也会自动翻译（#523，#524，#525，#508）
+- **perf** 修复开启新会话标题自动翻译时偶发后台高 CPU 占用的问题（#491）
+- **update** 应用内更新中断后可以自行恢复，并在更新后确认新版本已实际生效（#477）
+- **edit** 修复原位编辑历史消息时回车和 Esc 偶尔失效、输入框留在历史消息中的问题（PR #538）
+- **sidebar** 修复 Antigravity 2.39 按项目分组时标题重复显示项目名，以及监控列表右键子菜单提前关闭的问题（#537，PR #484）
+- **ui** 修复会话目录圆点悬停提示错位，以及关闭界面开关后仍残留圆环和标题改动的问题（#530，PR #533，PR #502）
+- **i18n** 翻译 Antigravity 2.39 的系统右键菜单，并补全繁体中文首页残留的简体文案（PR #486，#497）
+- **subagents** 修复外部子智能体完成后主会话收不到唤醒、宿主异常退出后卡在「进行中」、续问权限未按当前会话生效的问题，并识别 DeepSeek V4 的 1M 上下文（#540，#496，#479，PR #483）
+- **progress** 修复右侧概览并发工具计时不准和重复徽标的问题（PR #513）
+- **wsl** 修复 WSL2 下将 appendWindowsPath 设为 false 时一直提示重启 Antigravity 的问题（#518）
+- **macos** 修复路径包含中文或空格时文件复制失败的问题（#507）
+- **accounts** 切换账号失败时显示更具体的原因，Antigravity 2.39 启动挂接或额度刷新失败时可以自行恢复（PR #482，#478）
+
 ### v2.20.0
 
 **新功能**
@@ -334,6 +405,8 @@ sh ./install.sh
 - **ui** 对齐意图预测 `[Tab]` 标签与刷新图标基线（PR #451），统一会话统计浮窗「实际模型」行字号，并改进含 Markdown 回复时的上下文匹配（#458）
 - **sidecar** 状态日志补齐时间戳（#453）；停用插件时不再自动改写启动器，并为自动切号补充官方 FAQ 风险说明（#444）
 - **ssh** 远端免密认证失败时延长重试间隔至 5 分钟并给出更明确的密钥配置提示（#463）
+
+</details>
 
 <details>
 <summary>查看 v2.20.0 测试版记录（v2.20.0-beta.1 - v2.20.0-beta.23）</summary>

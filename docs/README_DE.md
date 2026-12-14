@@ -8,7 +8,7 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT-Lizenz" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.39%2B-0f172a" height="20" alt="Antigravity 2.33-2.39+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.40%2B-0f172a" height="20" alt="Antigravity 2.33-2.40+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Plattform" />
   </p>
@@ -318,6 +318,77 @@ Die folgenden Erweiterungen werden unabhängig von Community-Autoren gepflegt un
 
 ## Changelog
 
+### v2.20.6
+
+**Neue Funktionen**
+- **update** Ermöglicht Plugin-Updates per Umgebungsvariable, wenn `~/.gemini` ein Git-Dotfiles-Repository ist (#607, #616)
+
+**Fehlerbehebungen**
+- **ui** Verhindert, dass einzelne Tilden in Antworten (z. B. Zahlenbereiche) als durchgestrichen dargestellt werden, während doppelte Tilden erhalten bleiben (#618)
+- **perf** Vermeidet wiederholtes vollständiges Neuschreiben von Nutzungs-Cache und Kontingent-Stichproben im Leerlauf (#617)
+- **composer** Wandelt lokal eingefügte Text-, Code- und Log-Dateien wie beim nativen Drag-and-Drop in Pfadverweise um (#597)
+- **translation** Isoliert den Quelltext der Denkprozess-Übersetzung und verwirft fehlgeleitete Ausgaben, damit der Cache sauber bleibt (#604, #610)
+- **subagents** Erlaubt die Auswahl der persistent-Denkstufe für GPT-6.3 Astra und erkennt das Modell bei der automatischen leichten Stufe (#605, #613)
+- **i18n** Wendet eigene Übersetzungen (`custom-i18n.json`) nun auch auf Begrüßungen und Vorschläge der Startseite an (#614)
+- **windows** Behebt die Prozesserkennung, wenn der Windows-Benutzername Nicht-ASCII-Zeichen oder Klammern enthält (#606, #615)
+- **privacy** Schwärzt Basic-Authentifizierungsheader und geheime Zugriffsschlüssel (#570, #571)
+
+### v2.20.5
+
+**Fehlerbehebungen**
+- **accounts** Gespeicherte Konten und Notizen bleiben bei Lesefehlern erhalten (#581, #600)
+- **native** Wiederholte Verbindungsabbrüche bei lange geöffneten Fenstern behoben (#572)
+- **macOS / Linux** Probleme mit dem Hintergrundstart und unerwartet geöffneten Fenstern nach Updates unter macOS und Linux behoben (#584)
+- **update** Das Abschalten der Updateprüfung stoppt ausstehende automatische Installationen. Einstellungen werden zwischen Fenstern abgeglichen und Fehlmeldungen reduziert (#582)
+- **composer** Geänderte Dateiverweise und Zeilenumbrüche bleiben erhalten. Fehlgeschlagene Sendeversuche überschreiben keine Entwürfe mehr (#579)
+- **progress** Parallel laufende Werkzeuge bleiben sichtbar, Fehler und Aufgaben der vorigen Runde verschwinden (#576)
+- **usage** Sitzungen neuer Orca-Versionen werden erfasst. Frühere Modellnamen und Nutzungsdetails werden korrekt angezeigt (#583, #598, #599)
+- **translation** Laufende Übersetzungen füllen den geleerten Cache nicht mehr auf (#578)
+- **ui** Stabile Zahlenbreiten in der Fußleiste, korrekte Akzentfarbe in der Seitenleiste und Menüschriftgröße für Statistiken (#569, #596, #601)
+
+### v2.20.4
+
+**Fehlerbehebungen**
+- **native** Unterstützung für Antigravity 2.40.0. Nach dem Update erscheint die Plugin-Oberfläche wieder, statt beim Warten auf das Antigravity-Fenster hängen zu bleiben (#573, PR #591)
+
+<details>
+<summary>v2.20.3 / v2.20.0</summary>
+
+### v2.20.3
+
+**Fehlerbehebungen**
+- **codex** Codex aus dem Microsoft Store wird nicht mehr als nicht installiert gemeldet, wenn die Erkennung zu lange dauert (#568)
+- **update** In-App-Updates scheitern nicht mehr dauerhaft mit der Meldung, dass bereits ein Update läuft (#475)
+
+### v2.20.2
+
+**Fehlerbehebungen**
+- **macos** Nach der Installation unter macOS werden MCP-Werkzeugaufrufe nicht mehr alle blockiert (#554, PR #562)
+- **ui** Die Sprachmodus-Schaltfläche bleibt nicht mehr sichtbar, wenn die Option zum Ausblenden aktiviert ist (#559, PR #560)
+- **subagents** Der eckige blaue Fokusrahmen im Eingabefeld der Subagenten-Seitenleiste ist entfernt (#553)
+- **launcher** Der Startdialog nennt jetzt den tatsächlichen Grund, dass Powertools diesmal nicht mit Antigravity geladen wurde, statt ein Update zu melden (#547)
+- **ssh** Per SSH wird ein entferntes Node mit Statistikunterstützung bevorzugt; ist es zu alt, empfiehlt die Sitzungsstatistik Node.js 22.13 oder neuer (#539)
+- **outline** Navigationspunkte in der Übersicht und der Seitenleiste sitzen bei Chats mit Inline-Bearbeitungen oder Zurücksetzungen wieder richtig (#561)
+- **quota** Die Schätzung für 100 % des Wochenkontingents fällt bei vielen Messpunkten nicht mehr viel zu niedrig aus (#548)
+- **subagents** Externe Subagenten wiederholen Kontextverdichtung und fehlerhafte Werkzeugaufrufe nur noch begrenzt, und der übergeordnete Chat wird auch nach einem unerwarteten Ende des MCP-Hosts geweckt (PR #543, PR #556)
+
+### v2.20.1
+
+**Fehlerbehebungen**
+- **settings** Gespeicherte Einstellungen werden nicht mehr auf Standardwerte zurückgesetzt, wenn die Einstellungsdatei beim Start nicht gelesen werden konnte; die Durchschnittsgeschwindigkeit erscheint nicht mehr höher als die Spitzengeschwindigkeit (#534)
+- **translate** Eigene KI-Übersetzung beantwortet Schritt- und Befehlszusammenfassungen nicht mehr als Anweisungen, leere Übersetzungen von Denkprozessen gelten nicht mehr als erfolgreich, und spät geladene Denkblöcke sowie Seitenfragen (`/btw`) werden übersetzt (#523, #524, #525, #508)
+- **perf** Gelegentlich hohe CPU-Last im Hintergrund bei aktivierter automatischer Übersetzung neuer Gesprächstitel behoben (#491)
+- **update** Unterbrochene Updates in der App werden wiederhergestellt, und danach wird geprüft, ob die neue Version tatsächlich läuft (#477)
+- **edit** Enter und Esc funktionieren beim direkten Bearbeiten von Nachrichten wieder zuverlässig, das Eingabefeld bleibt nicht mehr in einer alten Nachricht hängen (PR #538)
+- **sidebar** Projektname wird bei Gruppierung nach Projekt in Antigravity 2.39 nicht mehr doppelt angezeigt, und das Untermenü der Überwachungsliste schließt sich nicht mehr vorzeitig (#537, PR #484)
+- **ui** Verschobene Tooltips der Gliederungspunkte sowie zurückbleibende Ringe und Titeländerungen nach dem Ausschalten von UI-Optionen behoben (#530, PR #533, PR #502)
+- **i18n** Systemkontextmenüs von Antigravity 2.39 werden übersetzt, verbliebene vereinfachte Zeichen auf der traditionell-chinesischen Startseite wurden ersetzt (PR #486, #497)
+- **subagents** Fehlende Benachrichtigung des Hauptgesprächs nach Abschluss externer Subagenten, nach einem Absturz als laufend hängende Worker und nicht auf das aktuelle Gespräch beschränkte Rückfrage-Berechtigungen behoben; das 1M-Kontextfenster von DeepSeek V4 wird erkannt (#540, #496, #479, PR #483)
+- **progress** Ungenaue Zeitmessung paralleler Werkzeuge und doppelte Abzeichen in der Übersicht behoben (PR #513)
+- **wsl** Wiederholte Aufforderung zum Neustart unter WSL2 behoben, wenn appendWindowsPath auf false gesetzt ist (#518)
+- **macos** Kopieren von Dateien mit Nicht-ASCII-Zeichen oder Leerzeichen im Pfad behoben (#507)
+- **accounts** Bei fehlgeschlagenem Kontowechsel wird der konkrete Grund angezeigt; Fehler beim Start-Hook oder bei der Kontingentaktualisierung in Antigravity 2.39 werden selbstständig behoben (PR #482, #478)
+
 ### v2.20.0
 
 **Funktionen**
@@ -334,6 +405,8 @@ Die folgenden Erweiterungen werden unabhängig von Community-Autoren gepflegt un
 - **ui** Richtet `[Tab]`-Badge und Refresh-Symbol aus (PR #451), gleicht die Schriftgröße für „Tatsächliches Modell“ an und verbessert den Markdown-Kontextabgleich (#458)
 - **sidecar** Zeitstempel für Statusprotokolle (#453), keine Launcher-Änderung im deaktivierten Zustand und FAQ-Risikohinweis beim automatischen Kontowechsel (#444)
 - **ssh** Verlängert die Wartezeit nach SSH-Anmeldefehlern auf 5 Minuten mit klarem Hinweis zur schlüsselbasierten Anmeldung (#463)
+
+</details>
 
 <details>
 <summary>v2.20.0 Beta-Verlauf (v2.20.0-beta.1 - v2.20.0-beta.23)</summary>

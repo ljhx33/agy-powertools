@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createExternalAgentService } from '../lib/external-agent.mjs';
+import { createOrUpdateBatch, readBatch, reconcileDeadWorkerBatches } from '../lib/external-wakeup.mjs';
 import { createExternalAgentMcpServer } from '../scripts/external-agent-mcp.mjs';
 
 test('MCP stdio shutdown cancels an in-flight call and its worker without clobbering another process', { timeout: 10_000 }, async t => {
@@ -98,6 +99,30 @@ test('MCP stdio shutdown cancels an in-flight call and its worker without clobbe
   assert.deepEqual(finished.active, []);
   assert.deepEqual(finished.recent.map(worker => worker.status), ['aborted', 'aborted']);
   assert.ok(requests.every(res => res.destroyed));
+
+  await t.test('the watchdog recovers an armed batch after an abrupt MCP host exit', async () => {
+    const host = startWorker(0);
+    await once(upstream, 'worker-request');
+    const [worker] = reader.getWorkerStatus().active;
+    assert.equal(worker.pid, host.pid);
+    const batchId = 'batch_mcp_crash_hardening';
+    const batch = createOrUpdateBatch({
+      dataDir,
+      batchId,
+      members: [{ sessionId: worker.sessionId, runId: worker.runId }],
+      ownerConversationId: 'conv-crash-hardening',
+      ownerVerified: true,
+      notifyOnComplete: true
+    });
+    assert.equal(batch.state, 'armed');
+
+    const closed = once(host, 'close');
+    assert.equal(host.kill('SIGKILL'), true);
+    await closed;
+    assert.equal(readBatch({ dataDir, batchId }).state, 'armed');
+    const recovered = await reconcileDeadWorkerBatches({ dataDir, env: {} });
+    assert.deepEqual(recovered.recorded, [{ batchId, sessionId: worker.sessionId, status: 'stale' }]);
+  });
 });
 
 test('external_worker_run exposes and forwards Codex idleTimeoutMs for launches and follow-ups', async t => {
@@ -374,4 +399,110 @@ test('external_worker_run exposes and forwards contextWindow overrides and reset
   assert.equal(invalidRes.isError, true);
   assert.equal(invalidPayload.ok, false);
   assert.equal(invalidPayload.code, 'INVALID_CONTEXT_WINDOW');
+});
+
+test('Issue #496: MCP external_worker_run waitOnly and external_list_workers report dead-host sessions as stale instead of running', async t => {
+  const dataDir = mkdtempSync(join(tmpdir(), 'agy-mcp-dead-host-'));
+  t.after(() => rmSync(dataDir, { recursive: true, force: true }));
+  writeFileSync(join(dataDir, 'settings.json'), JSON.stringify({ enabled: true, externalSubagents: true }));
+
+  const liveDir = join(dataDir, 'external-workers', 'live-status');
+  const sessionsDir = join(dataDir, 'external-workers', 'sessions');
+  mkdirSync(liveDir, { recursive: true });
+  mkdirSync(sessionsDir, { recursive: true });
+
+  const deadSid = 'codex_mcp_dead_496';
+  const startedAt = Date.now() - 30_000;
+  writeFileSync(join(liveDir, `${deadSid}.json`), JSON.stringify({
+    updatedAt: startedAt + 1000,
+    record: {
+      sessionId: deadSid,
+      runId: 'run_mcp_dead_496',
+      pid: 999_991,
+      backend: 'codex',
+      role: 'Dead MCP Worker',
+      target: 'codex::gpt-test',
+      cwd: dataDir,
+      permission: 'read-only',
+      status: 'running',
+      phase: 'running',
+      step: 1,
+      startedAt,
+      updatedAt: startedAt + 1000,
+      finishedAt: null,
+      durationMs: 0
+    }
+  }));
+  writeFileSync(join(sessionsDir, `${deadSid}.json`), JSON.stringify({
+    version: 2,
+    backend: 'codex',
+    sessionId: deadSid,
+    runId: 'run_mcp_dead_496',
+    role: 'Dead MCP Worker',
+    target: 'codex::gpt-test',
+    cwd: dataDir,
+    permission: 'read-only',
+    status: 'running',
+    phase: 'running',
+    step: 1,
+    startedAt,
+    updatedAt: startedAt + 1000,
+    finishedAt: null,
+    durationMs: 0,
+    turns: [{ status: 'running', prompt: 'Inspect repo', startedAt, finishedAt: null, durationMs: 0 }]
+  }));
+
+  const service = createExternalAgentService({ dataDir });
+  const mcp = createExternalAgentMcpServer({ service, dataDir });
+
+  const waitRes = await mcp.handleToolCall({
+    name: 'external_worker_run',
+    arguments: { sessionId: deadSid, waitOnly: true, waitMs: 0 }
+  });
+  const waitPayload = JSON.parse(waitRes.content[0].text);
+  assert.equal(waitRes.isError, true);
+  assert.equal(waitPayload.ok, false);
+  assert.equal(waitPayload.status, 'stale');
+  assert.equal(waitPayload.code, 'worker-stale');
+
+  const listRes = await mcp.handleToolCall({ name: 'external_list_workers', arguments: {} });
+  const listPayload = JSON.parse(listRes.content[0].text);
+  assert.equal(listPayload.ok, true);
+  assert.deepEqual(listPayload.activeWorkers, []);
+  assert.equal(listPayload.recentWorkers.some(w => w.sessionId === deadSid && w.status === 'stale'), true);
+});
+
+test('MCP waitOnly reports the dead second run without using the first run result', async t => {
+  const dataDir = mkdtempSync(join(tmpdir(), 'agy-mcp-resumed-dead-host-'));
+  t.after(() => rmSync(dataDir, { recursive: true, force: true }));
+  writeFileSync(join(dataDir, 'settings.json'), JSON.stringify({ enabled: true, externalSubagents: true }));
+  const liveDir = join(dataDir, 'external-workers', 'live-status');
+  const sessionsDir = join(dataDir, 'external-workers', 'sessions');
+  mkdirSync(liveDir, { recursive: true });
+  mkdirSync(sessionsDir);
+  const sessionId = 'codex_resumed_dead';
+  const startedAt = Date.now() - 10_000;
+  const oldResult = {
+    sessionId, runId: 'run_completed_first', status: 'completed', backend: 'codex',
+    startedAt, finishedAt: startedAt + 1000, updatedAt: startedAt + 1000,
+    turns: [{ status: 'completed', startedAt, finishedAt: startedAt + 1000, finalText: 'First run output' }]
+  };
+  writeFileSync(join(sessionsDir, `${sessionId}.json`), JSON.stringify(oldResult));
+  writeFileSync(join(liveDir, `${sessionId}.json`), JSON.stringify({ record: {
+    sessionId, runId: 'run_crashed_second', status: 'running', backend: 'codex', pid: process.pid,
+    startedAt, updatedAt: startedAt + 2000
+  } }));
+  const service = createExternalAgentService({ dataDir });
+  const mcp = createExternalAgentMcpServer({ service, dataDir });
+  const waitRes = await mcp.handleToolCall({
+    name: 'external_worker_run', arguments: { sessionId, waitOnly: true, waitMs: 0 }
+  });
+  const result = JSON.parse(waitRes.content[0].text);
+  assert.equal(waitRes.isError, true);
+  assert.equal(result.status, 'stale');
+  assert.equal(result.runId, 'run_crashed_second');
+  assert.equal(result.code, 'worker-stale');
+  assert.match(result.error, /host process exited/);
+  assert.doesNotMatch(waitRes.content[0].text, /First run output/);
+  assert.equal(service.getSessionDetail({ sessionId }).session.runId, 'run_completed_first');
 });

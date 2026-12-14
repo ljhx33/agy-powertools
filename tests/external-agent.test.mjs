@@ -5,6 +5,7 @@ import {
   mkdirSync,
   mkdtempSync,
   readFileSync,
+  readdirSync,
   realpathSync,
   rmSync,
   symlinkSync,
@@ -3613,6 +3614,117 @@ test('a cold continuation matches repeated tool call IDs one result at a time', 
   assert.deepEqual(readSession(initial.sessionId).messages.slice(0, crashed.messages.length), crashed.messages);
 });
 
+test('malformed tool-call parse errors retry at most twice, then succeed or fail without unbounded retries', async t => {
+  const malformed = 'the model returned a tool call that could not be parsed; retry the request or try a different model';
+  const failure = { ok: false, code: 'provider-error', status: 400, error: malformed, retryAfterMs: 0 };
+
+  let recoverCalls = 0;
+  const recovered = makeDirectWorkerFixture(t, {
+    completeAgentTurnFn: async () => {
+      recoverCalls += 1;
+      if (recoverCalls < 3) return failure;
+      return { ok: true, text: 'Recovered after a malformed tool call', thinking: '', toolCalls: [], usage: { inputTokens: 10, outputTokens: 4 } };
+    }
+  });
+  const recoveredResult = await recovered.service.runWorker({ prompt: 'Retry a malformed tool call', cwd: recovered.cwd });
+  assert.equal(recoverCalls, 3);
+  assert.equal(recoveredResult.ok, true, recoveredResult.error);
+
+  let failCalls = 0;
+  const failed = makeDirectWorkerFixture(t, {
+    completeAgentTurnFn: async () => {
+      failCalls += 1;
+      return { ...failure, error: 'HTTP 400: Failed to call a function.' };
+    }
+  });
+  const failedResult = await failed.service.runWorker({ prompt: 'Break on a malformed tool call', cwd: failed.cwd });
+  assert.equal(failCalls, 3, 'Two retries plus the initial attempt, then a clean failure');
+  assert.equal(failedResult.ok, false);
+  assert.equal(failedResult.code, 'provider-error');
+  assert.match(failedResult.error, /Failed to call a function/);
+
+  // A request schema error is not a malformed model-generated call.
+  let plainCalls = 0;
+  const plain = makeDirectWorkerFixture(t, {
+    completeAgentTurnFn: async () => {
+      plainCalls += 1;
+      return { ok: false, code: 'http-error', status: 400, error: 'HTTP 400: Failed to parse tool definitions: invalid request schema', retryAfterMs: 0 };
+    }
+  });
+  const plainResult = await plain.service.runWorker({ prompt: 'Fail fast on a schema 400', cwd: plain.cwd });
+  assert.equal(plainCalls, 1);
+  assert.equal(plainResult.ok, false);
+});
+
+test('worker uses at most three provider requests for malformed tool calls with web search enabled', async t => {
+  const requests = [];
+  const { cwd, service } = makeDirectWorkerFixture(t, {
+    protocol: 'openai-responses',
+    fetcher: async (_url, init) => {
+      requests.push(JSON.parse(init.body));
+      return Response.json({ error: { code: 'tool_use_failed', message: 'Failed to call a function' } }, {
+        status: 400, headers: { 'retry-after': '0' }
+      });
+    }
+  });
+  const result = await service.runWorker({ prompt: 'Inspect the workspace', cwd, enableProviderWebSearch: true });
+  assert.equal(result.ok, false);
+  assert.match(result.error, /Failed to call a function/);
+  assert.equal(requests.length, 3);
+  assert.ok(requests[0].tools.some(tool => tool.type === 'web_search_preview'));
+  assert.deepEqual(requests, Array(3).fill(requests[0]), 'A tool-call decode failure does not trigger the web search fallback');
+});
+
+test('a stream compatibility fallback is reused across malformed tool-call retries', async t => {
+  const bodies = [];
+  const { cwd, service } = makeDirectWorkerFixture(t, {
+    model: 'provider-model',
+    fetcher: async (_url, init) => {
+      const body = JSON.parse(init.body);
+      bodies.push(body);
+      return Response.json(body.stream
+        ? { error: { message: 'streaming is unsupported' } }
+        : { error: { code: 'tool_use_failed', message: 'Malformed tool call' } },
+      { status: 400, headers: { 'retry-after': '0' } });
+    }
+  });
+  const result = await service.runWorker({ prompt: 'Inspect the workspace', cwd, enableProviderWebSearch: false });
+  assert.equal(result.ok, false);
+  assert.match(result.error, /Malformed tool call/);
+  assert.deepEqual(bodies.map(body => body.stream === true), [true, false, false, false]);
+});
+
+test('a native Gemini malformed-call finish is retried before any tools run', async t => {
+  let requests = 0;
+  const { cwd, service } = makeDirectWorkerFixture(t, {
+    protocol: 'gemini', model: 'gemini-2.5-flash',
+    fetcher: async () => {
+      requests++;
+      const finishReason = requests === 1 ? 'MALFORMED_FUNCTION_CALL' : 'STOP';
+      const payload = { candidates: [{ finishReason, content: { parts: requests === 1 ? [] : [{ text: 'Recovered' }] } }] };
+      return requests === 1
+        ? new Response(`data: ${JSON.stringify(payload)}\n\n`, { headers: { 'content-type': 'text/event-stream', 'retry-after': '0' } })
+        : Response.json(payload);
+    }
+  });
+  const result = await service.runWorker({ prompt: 'Inspect the workspace', cwd, enableProviderWebSearch: false });
+  assert.equal(result.ok, true, result.error);
+  assert.equal(requests, 2);
+});
+
+test('one-off text asks do not opt into malformed worker tool-call retries', async t => {
+  let requests = 0;
+  const { service } = makeDirectWorkerFixture(t, {
+    completeAgentTurnFn: async () => {
+      requests++;
+      return { ok: false, code: 'http-error', status: 400, providerCode: 'tool_use_failed', error: 'Failed to call a function', retryAfterMs: 0 };
+    }
+  });
+  const result = await service.ask({ prompt: 'Answer directly', enableProviderWebSearch: false });
+  assert.equal(result.ok, false);
+  assert.equal(requests, 1);
+});
+
 test('HTTP 529 retries and clears stale partial draft while HTTP 400 fails immediately without retry', async t => {
   let attempt529 = 0;
   const { cwd, service: svc529 } = makeDirectWorkerFixture(t, {
@@ -3902,6 +4014,23 @@ test('Codex grants full access only with opt-in, rechecks the resume ceiling, an
   const fullResume = await service.continueWorker({ sessionId: full.sessionId, prompt: 'Continue' });
   assert.equal(fullResume.effectivePermission, 'full-access');
   assert.equal(recordedExecCalls.at(-1).sessionId, 'thread_service_tier_1');
+  const readOnly = await runThroughMcp({ permission: 'read-only' });
+  const settingsBeforeOverride = readFileSync(settingsPath, 'utf8');
+  for (const permission of ['workspace-write', 'workspace-exec', 'full-access', 'read-only']) {
+    const continued = await service.continueWorker({ sessionId: readOnly.sessionId, prompt: 'Use follow-up permission', permission });
+    assert.equal(continued.effectivePermission, permission);
+    assert.equal(continued.permissionClamped, false);
+    assert.equal(recordedExecCalls.at(-1).permission, permission);
+    assert.equal(service.getSessionDetail({ sessionId: readOnly.sessionId }).session.permission, permission);
+    assert.equal(service.getWorkerStatus({ sessionId: readOnly.sessionId }).recent[0].permission, permission);
+  }
+  for (const permission of ['unrestricted', ['full-access']]) {
+    const callsBefore = recordedExecCalls.length;
+    const invalid = await service.continueWorker({ sessionId: readOnly.sessionId, prompt: 'Reject invalid permission', permission });
+    assert.equal(invalid.code, 'invalid-permission');
+    assert.equal(recordedExecCalls.length, callsBefore);
+  }
+  assert.equal(readFileSync(settingsPath, 'utf8'), settingsBeforeOverride);
   writeFileSync(settingsPath, JSON.stringify({ ...settings, externalAllowModelOverride: true }), 'utf8');
   assert.equal((await runThroughMcp({ target: 'provider1::gpt-test', permission: 'full-access' })).code, 'unsupported-permission');
   writeFileSync(settingsPath, JSON.stringify(settings), 'utf8');
@@ -3911,10 +4040,13 @@ test('Codex grants full access only with opt-in, rechecks the resume ceiling, an
     const session = await runThroughMcp({ permission: 'full-access' });
     settings.externalPermission = ceiling;
     writeFileSync(settingsPath, JSON.stringify(settings), 'utf8');
-    const resumed = await service.continueWorker({ sessionId: session.sessionId, prompt: 'Continue under lower ceiling' });
-    assert.equal(resumed.effectivePermission, ceiling);
-    assert.equal(resumed.permissionClamped, true);
-    assert.equal(recordedExecCalls.at(-1).permission, ceiling);
+    for (const permission of [undefined, 'full-access']) {
+      const resumed = await service.continueWorker({ sessionId: session.sessionId, prompt: 'Continue under lower ceiling', permission });
+      assert.equal(resumed.effectivePermission, ceiling);
+      assert.equal(resumed.permissionClamped, true);
+      assert.equal(recordedExecCalls.at(-1).permission, ceiling);
+      assert.equal(service.getSessionDetail({ sessionId: session.sessionId }).session.permission, ceiling);
+    }
     settings.externalPermission = 'full-access';
     writeFileSync(settingsPath, JSON.stringify(settings), 'utf8');
   }
@@ -4604,4 +4736,229 @@ test('Issue #422: externalAllowModelOverride locks configured target and effort 
   assert.equal(/gpt-6\.2-astra/i.test(skillText), false);
   assert.match(skillText, /omit `target` and `reasoningEffort`/i);
   assert.match(skillText, /Allow main chat to override model & effort/);
+});
+
+test('Issue #496: dead host external workers reconcile to disk, unblock abort/clear/delete/continue, and preserve completed sessions', async () => {
+  const tmp = makeTempDir('agy-ext-dead-host-');
+  try {
+    const dataDir = join(tmp.dir, 'data');
+    const ws = join(tmp.dir, 'ws');
+    mkdirSync(dataDir, { recursive: true });
+    mkdirSync(ws, { recursive: true });
+    writeFileSync(join(dataDir, 'settings.json'), JSON.stringify({
+      enabled: true,
+      externalSubagents: true,
+      externalPermission: 'read-only'
+    }), 'utf8');
+
+    const liveDir = join(dataDir, 'external-workers', 'live-status');
+    const sessionsDir = join(dataDir, 'external-workers', 'sessions');
+    const abortDir = join(dataDir, 'external-workers', 'abort');
+    mkdirSync(liveDir, { recursive: true });
+    mkdirSync(sessionsDir, { recursive: true });
+    mkdirSync(abortDir, { recursive: true });
+
+    const deadPid = 999_991;
+    let clock = 5_000_000;
+    const service = createExternalAgentService({
+      dataDir,
+      home: tmp.dir,
+      now: () => clock,
+      listCodexModelsFn: async () => ({ available: true, path: 'fake-codex', defaultModel: 'gpt-test', models: [] }),
+      runCodexExecFn: async () => ({ ok: true, text: 'Resumed ok', threadId: 'thread_resumed', durationMs: 25 })
+    });
+
+    const writeZombie = (sessionId, { pid = deadPid, liveStatus = 'running', sessionStatus = 'running', withAbortMarker = false, includeLive = true, includeSession = true, turns } = {}) => {
+      const startedAt = clock - 120_000;
+      const updatedAt = clock - 110_000;
+      if (includeLive) {
+        writeFileSync(join(liveDir, `${sessionId}.json`), JSON.stringify({
+          updatedAt,
+          record: {
+            sessionId,
+            runId: `run_${sessionId}`,
+            pid,
+            backend: 'codex',
+            role: 'Zombie Codex',
+            target: 'codex::gpt-test',
+            cwd: ws,
+            permission: 'read-only',
+            status: liveStatus,
+            phase: liveStatus === 'running' ? 'running' : liveStatus,
+            step: 1,
+            startedAt,
+            updatedAt,
+            finishedAt: liveStatus === 'running' ? null : updatedAt,
+            durationMs: 0,
+            error: ''
+          }
+        }), 'utf8');
+      }
+      if (includeSession) {
+        writeFileSync(join(sessionsDir, `${sessionId}.json`), JSON.stringify({
+          version: 2,
+          backend: 'codex',
+          sessionId,
+          runId: `run_${sessionId}`,
+          role: 'Zombie Codex',
+          target: 'codex::gpt-test',
+          codexThreadId: 'thread_existing',
+          cwd: ws,
+          permission: 'read-only',
+          status: sessionStatus,
+          phase: sessionStatus === 'running' ? 'running' : sessionStatus,
+          step: 1,
+          startedAt,
+          updatedAt,
+          finishedAt: sessionStatus === 'running' ? null : updatedAt,
+          durationMs: sessionStatus === 'completed' ? 4200 : 0,
+          turns: turns || [
+            { status: 'completed', prompt: 'Turn 0', startedAt: startedAt - 3_600_000, finishedAt: startedAt - 3_595_000, durationMs: 5000, finalText: 'Done 0' },
+            { status: sessionStatus, prompt: 'Turn 1', startedAt, updatedAt, finishedAt: sessionStatus === 'running' ? null : updatedAt, durationMs: 0, error: '' }
+          ]
+        }), 'utf8');
+      }
+      if (withAbortMarker) {
+        writeFileSync(join(abortDir, `${sessionId}.abort`), JSON.stringify({ sessionId, abortedAt: updatedAt, byPid: deadPid }), 'utf8');
+      }
+    };
+
+    // 1. Exact Issue #496 flow: dead PID -> getWorkerStatus reconciles to stale -> abort leaves no orphan marker -> clearRecentWorkers removes both files
+    const staleId = 'codex_dead_stale';
+    writeZombie(staleId);
+    const snap1 = service.getWorkerStatus();
+    assert.deepEqual(snap1.active, []);
+    assert.equal(snap1.recent.length, 1);
+    assert.equal(snap1.recent[0].sessionId, staleId);
+    assert.equal(snap1.recent[0].status, 'stale');
+    assert.equal(snap1.recent[0].finishedAt, clock);
+    assert.equal(snap1.recent[0].durationMs, 15000, 'multi-turn durationMs sums turn durations instead of including idle gaps');
+
+    const persistedLive1 = JSON.parse(readFileSync(join(liveDir, `${staleId}.json`), 'utf8')).record;
+    assert.equal(persistedLive1.status, 'stale');
+    assert.equal(persistedLive1.finishedAt, clock);
+
+    const detail1 = service.getSessionDetail({ sessionId: staleId });
+    assert.equal(detail1.ok, true);
+    assert.equal(detail1.session.status, 'stale');
+    assert.equal(detail1.session.turns[0].status, 'completed');
+    assert.equal(detail1.session.turns[1].status, 'stale');
+    assert.equal(detail1.session.turns[1].finishedAt, clock);
+
+    const abortAfterStale = service.abortWorker({ sessionId: staleId });
+    assert.equal(abortAfterStale.ok, true);
+    assert.equal(existsSync(join(abortDir, `${staleId}.abort`)), false, 'aborting an already terminal worker must not leave an orphan .abort file');
+
+    const cleared1 = service.clearRecentWorkers();
+    assert.equal(cleared1.ok, true);
+    assert.equal(cleared1.clearedCount, 1);
+    assert.equal(cleared1.deletedFiles, 1);
+    assert.deepEqual(cleared1.active, []);
+    assert.equal(existsSync(join(liveDir, `${staleId}.json`)), false);
+    assert.equal(existsSync(join(sessionsDir, `${staleId}.json`)), false);
+
+    // 2. Clicking Stop (abortWorker) directly on a dead-host worker reconciles both files to aborted without leaving an orphan .abort marker
+    const directAbortId = 'codex_dead_abort';
+    writeZombie(directAbortId, { withAbortMarker: true });
+    const abortRes = service.abortWorker({ sessionId: directAbortId });
+    assert.equal(abortRes.ok, true);
+    assert.equal(abortRes.reconciled, true);
+    assert.equal(abortRes.status, 'aborted');
+    assert.equal(existsSync(join(abortDir, `${directAbortId}.abort`)), false);
+    assert.equal(JSON.parse(readFileSync(join(liveDir, `${directAbortId}.json`), 'utf8')).record.status, 'aborted');
+    assert.equal(JSON.parse(readFileSync(join(sessionsDir, `${directAbortId}.json`), 'utf8')).status, 'aborted');
+    assert.equal(JSON.parse(readFileSync(join(sessionsDir, `${directAbortId}.json`), 'utf8')).turns[1].status, 'aborted');
+
+    // 3. Pre-existing .abort marker + dead host reconciles to aborted on getWorkerStatus and cleans up the marker
+    const markedAbortId = 'codex_marked_abort';
+    writeZombie(markedAbortId, { withAbortMarker: true });
+    const snap3 = service.getWorkerStatus({ sessionId: markedAbortId });
+    assert.equal(snap3.ok, true);
+    assert.equal(snap3.worker.status, 'aborted');
+    assert.deepEqual(snap3.active, []);
+    assert.equal(existsSync(join(abortDir, `${markedAbortId}.abort`)), false);
+
+    // 4. Reused process.pid (without live in-process controller) reconciles cleanly and unblocks deleteSession / continueWorker
+    const reusedPidId = 'codex_reused_self_pid';
+    writeZombie(reusedPidId, { pid: process.pid });
+    const continued = await service.continueWorker({ sessionId: reusedPidId, prompt: 'Continue after crash', cwd: ws });
+    assert.equal(continued.ok, true, continued.error);
+    assert.equal(continued.status, 'completed');
+    assert.equal(service.getSessionDetail({ sessionId: reusedPidId }).session.runId, continued.runId);
+
+    const reusedPidDelId = 'codex_reused_self_pid_del';
+    writeZombie(reusedPidDelId, { pid: process.pid });
+    const delRes = service.deleteSession({ sessionId: reusedPidDelId });
+    assert.equal(delRes.ok, true);
+    assert.equal(delRes.deleted, true);
+
+    // 5. Orphan running sessions/<id>.json (no live-status entry) reconciles on getSessionDetail and abortWorker
+    const orphanDetailId = 'codex_orphan_detail';
+    writeZombie(orphanDetailId, { includeLive: false });
+    const orphanDetail = service.getSessionDetail({ sessionId: orphanDetailId });
+    assert.equal(orphanDetail.ok, true);
+    assert.equal(orphanDetail.session.status, 'stale');
+    assert.equal(JSON.parse(readFileSync(join(sessionsDir, `${orphanDetailId}.json`), 'utf8')).status, 'stale');
+
+    const orphanAbortId = 'codex_orphan_abort';
+    writeZombie(orphanAbortId, { includeLive: false });
+    const orphanAbort = service.abortWorker({ sessionId: orphanAbortId });
+    assert.equal(orphanAbort.ok, true);
+    assert.equal(orphanAbort.reconciled, true);
+    assert.equal(orphanAbort.status, 'aborted');
+    assert.equal(JSON.parse(readFileSync(join(sessionsDir, `${orphanAbortId}.json`), 'utf8')).status, 'aborted');
+
+    // 6. Session that already persisted completed right before host crash adopts completed instead of clobbering to stale
+    const completedRaceId = 'codex_completed_race';
+    writeZombie(completedRaceId, { liveStatus: 'running', sessionStatus: 'completed' });
+    const snapRace = service.getWorkerStatus({ sessionId: completedRaceId });
+    assert.equal(snapRace.ok, true);
+    assert.equal(snapRace.worker.status, 'completed');
+    assert.equal(JSON.parse(readFileSync(join(liveDir, `${completedRaceId}.json`), 'utf8')).record.status, 'completed');
+
+    const resumedId = 'codex_crashed_before_persist';
+    writeZombie(resumedId, { sessionStatus: 'completed' });
+    const oldSessionFile = join(sessionsDir, `${resumedId}.json`);
+    const oldSession = readFileSync(oldSessionFile, 'utf8');
+    const resumedLiveFile = join(liveDir, `${resumedId}.json`);
+    const resumedLive = JSON.parse(readFileSync(resumedLiveFile, 'utf8'));
+    resumedLive.record.runId = 'run_second_turn';
+    resumedLive.record.updatedAt += 1000;
+    writeFileSync(resumedLiveFile, JSON.stringify(resumedLive));
+
+    const deadRun = service.getWorkerStatus({ sessionId: resumedId }).worker;
+    assert.equal(deadRun.runId, 'run_second_turn');
+    assert.equal(deadRun.status, 'stale');
+    assert.match(deadRun.error, /host process exited/);
+    assert.equal(JSON.parse(readFileSync(resumedLiveFile, 'utf8')).record.status, 'stale');
+    assert.equal(readFileSync(oldSessionFile, 'utf8'), oldSession, 'The prior completed turn is preserved');
+  } finally {
+    tmp.clean();
+  }
+});
+
+test('dead host reconciliation skips unsafe IDs in both legacy worker lists before writing', t => {
+  const { dir: dataDir, clean } = makeTempDir('agy-ext-legacy-id-');
+  t.after(clean);
+  const workersDir = join(dataDir, 'external-workers');
+  const liveDir = join(workersDir, 'live-status');
+  const sessionsDir = join(workersDir, 'sessions');
+  mkdirSync(liveDir, { recursive: true });
+  mkdirSync(sessionsDir);
+  const invalidIds = ['bad id', 'abc', '../invalid', '..\\invalid', 1234, ' padded_id '];
+  const validId = 'valid_legacy_worker';
+  const record = { status: 'running', pid: process.pid, startedAt: 1000, updatedAt: 2000 };
+  const legacy = {
+    active: [...invalidIds, validId].map(sessionId => ({ ...record, sessionId })),
+    recent: invalidIds.map(sessionId => ({ ...record, status: 'completed', sessionId }))
+  };
+  writeFileSync(join(workersDir, 'live-status.json'), JSON.stringify(legacy));
+
+  const service = createExternalAgentService({ dataDir, now: () => 3000 });
+  const snapshot = service.getWorkerStatus();
+  assert.deepEqual(snapshot.active, []);
+  assert.deepEqual(snapshot.recent.map(worker => [worker.sessionId, worker.status]), [[validId, 'stale']]);
+  assert.deepEqual(readdirSync(liveDir), [`${validId}.json`]);
+  assert.deepEqual(readdirSync(sessionsDir), []);
+  assert.deepEqual(readdirSync(workersDir).sort(), ['live-status', 'live-status.json', 'sessions']);
 });

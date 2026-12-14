@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { atomicJson, installPlugin, maintenancePaths } from '../lib/lifecycle.mjs';
 import { collectPackage, encodePackage, releaseName, sha256 } from '../lib/package.mjs';
 import { waitForRuntime } from '../lib/runtime-control.mjs';
-import { awaitUpdateWorkerGrant, isSupportedUpdateNodeVersion, launchWindowsUpdateWorker, runUpdateJob, runUpdateWorkerCli, startUpdate, updateStatus } from '../lib/update-manager.mjs';
+import { awaitUpdateWorkerGrant, isSupportedUpdateNodeVersion, launchWindowsUpdateWorker, recoverUpdateJob, runUpdateJob, runUpdateWorkerCli, startUpdate, updateStatus } from '../lib/update-manager.mjs';
 import { checkForUpdates, compareVersions, createUpdateCheckStore, extractChangelogSection, extractReleaseNotesForLanguage, fetchLocalizedReleaseNotes, githubRepository, isSameMajorVersion } from '../lib/updates.mjs';
 
 test('release comparison uses version numbers and stable/prerelease ordering',()=>{
@@ -1049,6 +1049,95 @@ test('createUpdateCheckStore clears localized release-notes miss cache when reco
 });
 
 
+function automaticUpdateFixture(t) {
+  const home = mkdtempSync(join(tmpdir(), 'agy-auto-update-'));
+  t.after(() => rmSync(home, { recursive: true, force: true }));
+  const paths = maintenancePaths(home);
+  const version = '2.99.0';
+  const options = {
+    currentVersion: '2.21.0', expectedVersion: version, home, attemptId: 'window-1', canStart: () => true,
+    project: { githubUrl: 'https://github.com/owner/repo' },
+    fetcher: async () => Response.json({
+      tag_name: 'v' + version,
+      assets: [{ name: releaseName(version), state: 'uploaded', digest: 'sha256:' + 'b'.repeat(64) }]
+    }),
+    launch: async () => assert.fail('unexpected worker launch')
+  };
+  const ready = planPath => {
+    const plan = JSON.parse(readFileSync(planPath, 'utf8'));
+    atomicJson(join(plan.job, 'worker-ready.json'), { nonce: plan.lockNonce, pid: process.pid });
+    return plan;
+  };
+  return { home, paths, options, version, ready };
+}
+
+test('#582 cancelling during release verification unlocks without launching or publishing a job', async t => {
+  const { home, paths, options } = automaticUpdateFixture(t);
+  let enabled = true;
+  const result = await startUpdate({
+    ...options, canStart: () => enabled,
+    fetcher: async () => {
+      assert.equal(existsSync(join(paths.data, 'update.lock')), true);
+      assert.equal((await startUpdate({ ...options, attemptId: 'window-2' })).status, 'skipped');
+      enabled = false;
+      return options.fetcher();
+    }
+  });
+  assert.equal(enabled, false);
+  assert.equal(result.status, 'skipped');
+  assert.equal(existsSync(join(paths.data, 'update.lock')), false);
+  assert.equal(existsSync(join(paths.data, 'jobs')), false);
+  assert.equal((await updateStatus(home)).status, 'idle');
+});
+
+test('#582 Windows cancellation during handoff never grants permission to install', { skip: process.platform !== 'win32' }, async t => {
+  const { home, paths, options, ready } = automaticUpdateFixture(t);
+  let enabled = true, plan;
+  const result = await startUpdate({
+    ...options, canStart: () => enabled,
+    launch: async (_script, planPath) => {
+      plan = ready(planPath);
+      enabled = false;
+      return process.pid;
+    }
+  });
+  assert.equal(result.status, 'skipped');
+  assert.equal(existsSync(join(plan.job, 'worker-grant.json')), false);
+  assert.equal(existsSync(plan.job), false);
+  assert.equal(existsSync(join(paths.data, 'update.lock')), false);
+  assert.equal((await updateStatus(home, '', options.attemptId)).status, 'skipped');
+});
+
+test('#582 only matching attempts see preparation, worker failure, timeout and completion', async t => {
+  const { home, paths, options, version, ready } = automaticUpdateFixture(t);
+  const { attemptId } = options;
+  const scopedStatus = () => updateStatus(home, options.currentVersion, attemptId);
+  let plan;
+  const accepted = await startUpdate({ ...options, launch: async (_script, planPath) => {
+    plan = ready(planPath);
+    assert.equal(plan.attemptId, attemptId);
+    assert.equal((await scopedStatus()).status, 'preparing');
+    assert.equal((await updateStatus(home, '', 'window-2')).status, 'idle');
+    return process.pid;
+  } });
+  assert.deepEqual(accepted, { status: 'preparing', version, attemptId });
+  assert.equal((await startUpdate({ ...options, attemptId: 'window-2' })).status, 'skipped');
+  await assert.rejects(runUpdateJob(plan, { fetcher: async () => {
+    assert.equal((await scopedStatus()).status, 'downloading');
+    return new Response('invalid bundle');
+  } }), /安装包校验失败/);
+  assert.equal((await scopedStatus()).status, 'failed');
+  assert.equal((await updateStatus(home, '', 'window-2')).status, 'idle');
+  const statePath = join(paths.data, 'update-state.json');
+  atomicJson(statePath, { version, attemptId, status: 'installing', at: 0 });
+  assert.deepEqual(await scopedStatus(), { version, attemptId, status: 'failed', error: '更新超时' });
+  atomicJson(statePath, { version, attemptId, status: 'completed', at: Date.now() });
+  assert.equal((await updateStatus(home, version, 'window-2')).status, 'idle');
+  assert.equal((await updateStatus(home, version, attemptId)).status, 'completed');
+  assert.equal((await startUpdate({ ...options, attemptId: 'window-2' })).status, 'skipped');
+  assert.equal((await updateStatus(home, version)).status, 'idle');
+});
+
 function workerFixture(t) {
   const home = mkdtempSync(join(tmpdir(), 'agy-update-worker-'));
   t.after(() => rmSync(home, { recursive: true, force: true }));
@@ -1092,6 +1181,7 @@ test('Windows update launches static cmd via Explorer with Node fallback and wai
       ...process.env,
       ELECTRON_RUN_AS_NODE: '1',
       AGY_UPDATE_FROM_CMD: '1',
+      AGY_UPDATE_ALLOW_GIT_HOME: '1',
       NODE_OPTIONS: '--inspect',
       ANTIGRAVITY_CSRF_TOKEN: 'secret'
     }, ...opts
@@ -1104,6 +1194,7 @@ test('Windows update launches static cmd via Explorer with Node fallback and wai
   assert.equal(calls[0].options.env.ELECTRON_RUN_AS_NODE, undefined);
   assert.equal(calls[0].options.env.AGY_UPDATE_FROM_CMD, undefined);
   assert.equal(calls[0].options.env.AGY_UPDATE_DETACH_SELF, undefined);
+  assert.equal(calls[0].options.env.AGY_UPDATE_ALLOW_GIT_HOME, '1');
   assert.equal(calls[0].options.env.ANTIGRAVITY_CSRF_TOKEN, undefined);
   assert.equal(calls[1].command, process.execPath);
   assert.deepEqual(calls[1].args, [scriptPath, planPath]);
@@ -1111,6 +1202,7 @@ test('Windows update launches static cmd via Explorer with Node fallback and wai
   assert.equal(calls[1].options.env.NODE_USE_ENV_PROXY, '0');
   assert.equal(calls[1].options.env.AGY_UPDATE_DETACH_SELF, '1');
   assert.equal(calls[1].options.env.AGY_UPDATE_FROM_CMD, undefined);
+  assert.equal(calls[1].options.env.AGY_UPDATE_ALLOW_GIT_HOME, '1');
   assert.equal(calls[1].options.env.NODE_OPTIONS, undefined);
   assert.equal(calls[1].options.env.ANTIGRAVITY_CSRF_TOKEN, undefined);
 
@@ -1485,11 +1577,59 @@ test('status restores the prior registration and installation after the installe
   assert.equal(interrupted.status, 71, interrupted.stderr);
   assert.equal(JSON.parse(readFileSync(paths.config, 'utf8')).plugins['agy-powertools'].enabled, false);
   const markerPath = join(paths.data, 'install-recovery.json');
-  const { id } = JSON.parse(readFileSync(markerPath, 'utf8'));
-  assert.match(id, /^[0-9a-f-]{36}$/);
+  const marker = JSON.parse(readFileSync(markerPath, 'utf8'));
+  assert.match(marker.id, /^[0-9a-f-]{36}$/);
+  assert.equal(marker.phase, 'replacing');
   assert.equal((await updateStatus(home)).status, 'rolled-back');
   assert.deepEqual(JSON.parse(readFileSync(paths.config, 'utf8')), registration);
   assert.equal(JSON.parse(readFileSync(join(paths.installed, 'plugin.json'), 'utf8')).version, '2.16.3');
   assert.equal(existsSync(markerPath), false);
   assert.equal(existsSync(join(paths.data, 'maintenance.lock')), false);
+});
+
+test('an installer that exits during verification leaves its enabled candidate recoverable', async t => {
+  for (const legacy of [false, true]) {
+    await t.test(legacy ? 'supervisor with a legacy marker' : 'status with a verifying marker', async t => {
+      const { home, paths, plan, planPath, job } = workerFixture(t);
+      const registration = { plugins: { 'agy-powertools': { enabled: false, extra: 'kept' }, other: { enabled: true } } };
+      atomicJson(paths.config, registration);
+      atomicJson(join(paths.installed, 'plugin.json'), { name: 'agy-powertools', version: '1.0.0' });
+      writeFileSync(join(paths.installed, 'old-only.txt'), 'previous installation');
+      const source = fileURLToPath(new URL('../', import.meta.url));
+      const { version } = JSON.parse(readFileSync(join(source, 'plugin.json'), 'utf8'));
+      const lifecycleUrl = new URL('../lib/lifecycle.mjs', import.meta.url).href;
+      atomicJson(join(paths.data, 'update-state.json'), { status: 'installing', version, at: Date.now() });
+      const interrupted = spawnSync(process.execPath, ['--input-type=module', '-e', `
+        import { installPlugin } from ${JSON.stringify(lifecycleUrl)};
+        await installPlugin({ home: ${JSON.stringify(home)}, source: ${JSON.stringify(source)},
+          recoverOnInterrupt: true, stop: async () => {}, verify: () => process.exit(71) });
+      `], { encoding: 'utf8', windowsHide: true });
+      assert.equal(interrupted.status, 71, interrupted.stderr);
+      assert.deepEqual(JSON.parse(readFileSync(paths.config, 'utf8')).plugins['agy-powertools'], { enabled: true, extra: 'kept' });
+      assert.equal(JSON.parse(readFileSync(join(paths.installed, 'plugin.json'), 'utf8')).version, version);
+      assert.equal(existsSync(join(paths.installed, 'old-only.txt')), false);
+      const markerPath = join(paths.data, 'install-recovery.json');
+      const marker = JSON.parse(readFileSync(markerPath, 'utf8'));
+
+      if (legacy) {
+        delete marker.phase;
+        atomicJson(markerPath, marker);
+        atomicJson(join(paths.data, 'update.lock'), { pid: interrupted.pid, nonce: plan.lockNonce });
+        await recoverUpdateJob({ ...plan, version }, planPath);
+        assert.equal(existsSync(job), false);
+        assert.equal(existsSync(join(paths.data, 'update.lock')), false);
+      }
+
+      const state = await updateStatus(home);
+      assert.equal(state.status, 'rolled-back');
+      assert.equal(state.version, version);
+      assert.deepEqual(JSON.parse(readFileSync(paths.config, 'utf8')), registration);
+      assert.equal(JSON.parse(readFileSync(join(paths.installed, 'plugin.json'), 'utf8')).version, '1.0.0');
+      assert.equal(readFileSync(join(paths.installed, 'old-only.txt'), 'utf8'), 'previous installation');
+      assert.equal(existsSync(join(paths.installed, 'lib', 'native-host.mjs')), false);
+      assert.equal(existsSync(markerPath), false);
+      assert.equal(existsSync(join(paths.data, 'maintenance.lock')), false);
+      if (!legacy) assert.equal(marker.phase, 'verifying');
+    });
+  }
 });

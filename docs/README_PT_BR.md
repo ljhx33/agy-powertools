@@ -8,7 +8,7 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.39%2B-0f172a" height="20" alt="Antigravity 2.33-2.39+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.40%2B-0f172a" height="20" alt="Antigravity 2.33-2.40+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
   </p>
@@ -318,6 +318,77 @@ As extensões abaixo são mantidas e publicadas de forma independente por autore
 
 ## Registro de alterações
 
+### v2.20.6
+
+**Novos recursos**
+- **update** Permite atualizar o plugin por variável de ambiente quando `~/.gemini` é um repositório Git de dotfiles (#607, #616)
+
+**Correções**
+- **ui** Evita que tis simples nas respostas (como faixas numéricas) apareçam riscados, mantendo o tachado padrão com til duplo (#618)
+- **perf** Evita reescritas completas repetidas do cache de uso e das amostras de cota durante a inatividade (#617)
+- **composer** Converte arquivos locais de texto, código e log colados em referências de caminho como no arrastar e soltar nativo (#597)
+- **translation** Isola o texto original na tradução do raciocínio e descarta saídas desviadas para evitar poluir o cache (#604, #610)
+- **subagents** Permite escolher o nível de raciocínio persistent no GPT-6.3 Astra e o reconhece na detecção leve automática (#605, #613)
+- **i18n** Aplica o dicionário personalizado (`custom-i18n.json`) às saudações e sugestões da tela inicial (#614)
+- **windows** Corrige a detecção de processos quando o nome de usuário do Windows contém caracteres não ASCII ou parênteses (#606, #615)
+- **privacy** Mascara cabeçalhos de autenticação Basic e chaves secretas de acesso (#570, #571)
+
+### v2.20.5
+
+**Correções**
+- **accounts** Contas e notas são preservadas se a lista de contas não puder ser lida (#581, #600)
+- **native** Corrigidas reconexões contínuas em janelas abertas por muito tempo (#572)
+- **macOS / Linux** Corrigidas falhas de ativação em segundo plano e janelas inesperadas após atualizações no macOS e Linux (#584)
+- **update** Desativar as verificações cancela instalações automáticas pendentes. As preferências são sincronizadas entre janelas e há menos avisos falsos de falha (#582)
+- **composer** A edição de mensagens anteriores mantém referências a arquivos e quebras de linha sem sobrescrever rascunhos se o reenvio falhar (#579)
+- **progress** Ferramentas paralelas em execução continuam visíveis e os erros e tarefas do turno anterior são removidos (#576)
+- **usage** Incluídas sessões das novas versões do Orca e corrigidos nomes de modelos e detalhes de uso anteriores (#583, #598, #599)
+- **translation** Traduções pendentes não voltam a preencher o cache depois da limpeza (#578)
+- **ui** Os números do rodapé ficam estáveis, a barra lateral segue a cor do tema e as estatísticas usam o tamanho de texto do menu nativo (#569, #596, #601)
+
+### v2.20.4
+
+**Correções**
+- **native** Compatibilidade com o Antigravity 2.40.0. Depois de atualizar, a interface do plugin volta a aparecer em vez de ficar esperando a janela do Antigravity (#573, PR #591)
+
+<details>
+<summary>v2.20.3 / v2.20.0</summary>
+
+### v2.20.3
+
+**Correções**
+- **codex** O Codex da Microsoft Store não aparece mais como não instalado quando a detecção demora demais (#568)
+- **update** As atualizações pelo app não falham mais sempre com o aviso de que já há uma atualização em andamento (#475)
+
+### v2.20.2
+
+**Correções**
+- **macos** As chamadas de ferramentas MCP não são mais todas bloqueadas após instalar no macOS (#554, PR #562)
+- **ui** O botão do modo de voz não continua mais visível quando a opção para ocultá-lo está ativada (#559, PR #560)
+- **subagents** Removida a borda azul quadrada ao focar o campo de entrada da barra lateral de subagentes (#553)
+- **launcher** O aviso de inicialização agora mostra o motivo real, que o Powertools não foi carregado com o Antigravity desta vez, em vez de falar em atualização (#547)
+- **ssh** No SSH, um Node remoto com suporte às estatísticas é preferido e, se for antigo demais, as estatísticas da sessão pedem Node.js 22.13 ou mais recente (#539)
+- **outline** Os pontos de navegação da Visão geral e da barra lateral não ficam mais fora do lugar em conversas com edições inline ou reversões (#561)
+- **quota** A estimativa de 100% da cota semanal não sai mais baixa demais quando há muitas amostras (#548)
+- **subagents** Subagentes externos limitam as novas tentativas em compactação de contexto e chamadas de ferramenta malformadas, e a conversa principal continua sendo avisada se o host MCP fechar inesperadamente (PR #543, PR #556)
+
+### v2.20.1
+
+**Correções**
+- **settings** As configurações salvas não voltam mais ao padrão quando o arquivo não pode ser lido na inicialização, e a velocidade média não aparece mais maior que a máxima (#534)
+- **translate** A tradução por IA personalizada não responde mais a resumos de etapas e comandos como instruções, não registra traduções vazias do raciocínio como bem-sucedidas e traduz blocos de raciocínio tardios e perguntas paralelas (`/btw`) (#523, #524, #525, #508)
+- **perf** Corrigido o uso alto e ocasional de CPU em segundo plano com a tradução automática de títulos de novas conversas (#491)
+- **update** Atualizações interrompidas dentro do app se recuperam sozinhas, e depois é verificado se a nova versão está realmente em uso (#477)
+- **edit** Enter e Esc voltam a funcionar ao editar mensagens no lugar, e a caixa de entrada não fica mais presa em uma mensagem antiga (PR #538)
+- **sidebar** O nome do projeto não se repete mais nos títulos ao agrupar por projeto no Antigravity 2.39, e o submenu da lista de monitoramento não fecha mais antes da hora (#537, PR #484)
+- **ui** Corrigidas as dicas desalinhadas dos pontos do sumário e os anéis ou mudanças de título que ficavam após desativar opções da interface (#530, PR #533, PR #502)
+- **i18n** Os menus de contexto do sistema do Antigravity 2.39 agora são traduzidos, e os textos restantes da tela inicial em chinês tradicional foram concluídos (PR #486, #497)
+- **subagents** Corrigidos o aviso que não chegava à conversa principal ao terminar um subagente externo, trabalhos presos em execução após uma falha do host e permissões de continuação não limitadas à conversa atual; a janela de 1M do DeepSeek V4 é reconhecida (#540, #496, #479, PR #483)
+- **progress** Corrigidos o tempo de ferramentas em paralelo e os selos duplicados na visão geral (PR #513)
+- **wsl** Corrigido o aviso repetido de reinício no WSL2 quando appendWindowsPath está como false (#518)
+- **macos** Corrigida a cópia de arquivos cujo caminho contém caracteres não ASCII ou espaços (#507)
+- **accounts** O motivo específico aparece quando a troca de conta falha, e falhas de conexão na inicialização ou de atualização de cota no Antigravity 2.39 se recuperam sozinhas (PR #482, #478)
+
 ### v2.20.0
 
 **Novidades**
@@ -334,6 +405,8 @@ As extensões abaixo são mantidas e publicadas de forma independente por autore
 - **ui** Alinha o selo `[Tab]` e o botão de atualizar (PR #451), uniformiza a fonte de Modelo real e melhora a correspondência de Markdown na previsão de intenção (#458)
 - **sidecar** Adiciona carimbos de data/hora aos registros de status (#453), evita alterar atalhos quando desativado e inclui aviso da FAQ na troca automática de conta (#444)
 - **ssh** Aumenta o intervalo após falha de autenticação SSH para 5 minutos com orientação mais clara para chaves sem senha (#463)
+
+</details>
 
 <details>
 <summary>Histórico Beta do v2.20.0 (v2.20.0-beta.1 - v2.20.0-beta.23)</summary>
