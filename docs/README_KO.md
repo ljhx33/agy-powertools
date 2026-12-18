@@ -8,7 +8,7 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.40%2B-0f172a" height="20" alt="Antigravity 2.33-2.40+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.41%2B-0f172a" height="20" alt="Antigravity 2.33-2.41+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
   </p>
@@ -318,6 +318,53 @@ sh ./install.sh
 
 ## 변경 이력
 
+### v2.20.9
+
+**새 기능**
+- **i18n** 사용자 정의 번역 사전 한도를 5000개 항목으로 늘리고 초과 시 잘림 경고를 기록 (#708, PR #711)
+- **plugins** 커뮤니티 동반 확장 목록에 Chat Images(대화 내 이미지 및 파일 미리보기와 메시지 이동) 추가 (PR #703)
+
+**버그 수정**
+- **compat** 클라이언트 업그레이드로 호환성 오류가 발생하면 기본 창 오른쪽 하단에 독립 안내 카드를 표시하여 업데이트 확인, 원클릭 설치 및 접이식 진단 정보 제공 (#704, PR #710)
+- **update** 호스트 관리 백그라운드 서비스 복구 실패 시 독립 프로세스로 재시도를 위임하고 백오프와 횟수 제한을 적용해 반복 실행과 이전 롤백 오판 방지 (#693, PR #695)
+- **windows** 관리자 권한으로 실행 중인 Antigravity 재시작 시 주문형 권한 상승 인계 지원 (#706, PR #707)
+- **native** 로컬 화면 리소스 직접 읽기 실패 시 항상 분할 읽기로 전환하고, 진단 상태에 디버그 포트 연결 여부를 노출하며, 로컬 루프백 요청에서 유출된 환경 변수 프록시 우회 (#649)
+- **accounts** Linux 키링 조회 중 UTF-8 디코딩 오류가 발생하면 원시 바이트 읽기로 자동 대체 (#701, PR #705)
+- **accounts** 계정의 모델 지원 여부 확인 시 할당량 그룹을 함께 전달하여 그룹 간 오판 수정 (PR #700)
+- **ui** 오른쪽 보조 창에서 동반 확장 패널을 감지해 인접 탭 전환 대상에서 제외하여 가림 현상 방지 (#691, PR #696)
+- **composer** SSH 원격 창에서도 1 MB 이하의 긴 붙여넣기 텍스트를 `.txt` 첨부 파일로 자동 삽입할 수 있도록 개선 (#713, PR #716)
+- **proxy** 프록시 우회 규칙에서 다중 와일드카드 `*.` 및 점으로 시작하는 도메인 패턴 지원 (PR #699)
+- **plugins** 동반 확장용 통계에서 최근 단일 턴 컨텍스트 사용량과 전체 세션 누적 사용량을 분리 (#697, PR #698)
+
+### v2.20.8
+
+**새 기능**
+- **ui** 오른쪽 `/btw` 보조 대화 응답 하단에 턴별 통계(소요 시간, 토큰, 속도)를 표시합니다 (PR #628)
+
+**버그 수정**
+- **update** 클라이언트 업그레이드로 UI 호환성 오류가 발생하면 백그라운드에서 같은 메이저 버전의 호환 업데이트를 확인하고 설치해 복구를 시도하며, 속도 제한 대기 및 롤백 버전 반복 설치 방지 기능을 추가했습니다 (PR #667)
+- **ui** 좁은 창이나 분할 창을 전환할 때 오른쪽 개요 오버레이가 자동으로 열리지 않도록 수정했습니다 (#654, PR #664)
+- **sidebar** 사이드바 프로젝트별 표시 대화 수 제한 변경이 적용되지 않거나 현지화 UI에서 찾지 못하는 문제를 수정하고, 제한 변경 시 펼쳐진 그룹을 초기화합니다 (#671, PR #674)
+- **ssh** Windows 및 WSL2 SSH 연결에서 프런트엔드 리소스를 분할 조회하고 원래 오류를 유지하며, 동시 원격 사용량 요청을 병합하고 시간 제한을 조정했습니다 (#636, #672, PR #686)
+- **wsl** WSL2 대화에서 "폴더에서 보기"를 실행할 때 Windows 탐색기로 경로를 정상적으로 열도록 수정했습니다 (#650)
+- **windows** 리디렉션된 바탕 화면, 공용 폴더 및 시작 프로그램의 바로 가기까지 검색하고 복원 시 Powertools가 추가한 인자만 제거하며, 서브에이전트 깨우기 훅 환경을 자동 복구합니다 (#547, PR #629, PR #690)
+- **macos** 터미널에서 상속된 SSH 환경 변수 때문에 로컬 데스크톱 창이 원격 SSH 세션으로 오인되지 않도록 수정했습니다 (PR #663)
+- **subagents** 출력 토큰 제한 필드를 명시하지 않은 OpenAI 호환 공급자에서 자동 재시도 동작을 복구했습니다 (#680, PR #683)
+- **translation** AI 일괄 요약 번역 중 하나의 병렬 요청이 실패하면 나머지 요청을 즉시 중단하고, 태국어, 아랍어, 그리스어 제목의 Unicode 문자 집계를 수정했습니다 (#681, PR #684)
+- **sync** 사용자 지정 외부 ACP 디렉터리 필터링, 수동 새로고침 쿨다운 초기화, 종료와 연결 경합 및 Windows 업데이트 중 디렉터리 정리 실패를 수정했습니다 (#682, PR #685)
+- **i18n** 중국어 UI의 워크트리 및 대화 메뉴 문구를 명확히 구분하고 영어 UI 표현, 대체 문구 및 복수형 처리를 개선했습니다 (PR #641, PR #642)
+- **perf** 분리된 시간 측정 노드를 해제하고 반복적인 채팅 화면 갱신을 병합해 긴 대화에서의 버벅임과 메모리 증가를 줄였습니다 (#678)
+
+### v2.20.7
+
+**버그 수정**
+- **native** Antigravity 2.41.0 및 2.41.1을 지원하여 업그레이드 후 툴팁과 사이드바 대화 목록 연동이 깨져 플러그인 화면이 열리지 않던 문제 수정 (#648, #660, PR #651, PR #653)
+- **stability** 호환성 오류 발생 후 화면 스크립트를 반복 재주입하지 않도록 중단해 플러그인 로드 실패 시 메모리 증가와 클라이언트 충돌을 방지 (#661, PR #662)
+- **perf** 입력창 발광 테두리가 접히거나 화면 밖으로 벗어나거나 포커스를 잃었을 때 렌더링을 일시 중지하고 설정된 애니메이션 프레임 속도를 적용해 GPU 사용량 절감 (#625)
+
+<details>
+<summary>v2.20.6 / v2.20.0</summary>
+
 ### v2.20.6
 
 **새 기능**
@@ -350,9 +397,6 @@ sh ./install.sh
 
 **버그 수정**
 - **native** Antigravity 2.40.0을 지원합니다. 업데이트 후 플러그인 화면이 나타나지 않고 Antigravity 창을 기다리는 상태에서 멈추던 문제를 수정했습니다 (#573, PR #591)
-
-<details>
-<summary>v2.20.3 / v2.20.0</summary>
 
 ### v2.20.3
 

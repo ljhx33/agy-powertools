@@ -8,7 +8,7 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT-Lizenz" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.40%2B-0f172a" height="20" alt="Antigravity 2.33-2.40+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.41%2B-0f172a" height="20" alt="Antigravity 2.33-2.41+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Plattform" />
   </p>
@@ -318,6 +318,53 @@ Die folgenden Erweiterungen werden unabhängig von Community-Autoren gepflegt un
 
 ## Changelog
 
+### v2.20.9
+
+**Neue Funktionen**
+- **i18n** Limit für eigene Übersetzungswörterbücher auf 5000 Einträge erhöht und Kürzungswarnung bei Überschreitung ergänzt (#708, PR #711)
+- **plugins** Chat Images (Medien- und Dateiübersicht im Chat mit Vorschau und Nachrichtensprung) zum Verzeichnis für Community-Erweiterungen hinzugefügt (PR #703)
+
+**Fehlerbehebungen**
+- **compat** Eigenständige Hinweiskarte unten rechts im Hauptfenster bei Kompatibilitätsfehlern nach Client-Updates anzeigen, inklusive Update-Prüfung, Ein-Klick-Installation und ausklappbarer Diagnose (#704, PR #710)
+- **update** Fehlgeschlagene Wiederherstellungen hostverwalteter Hintergrunddienste an einen getrennten Prozess mit Wartezeit und Versuchslimit auslagern, um Neustartschleifen und veraltete Rollback-Status zu vermeiden (#693, PR #695)
+- **windows** Bedarfsgerechte Administrator-Übergabe beim Neustart eines erhöht gestarteten Antigravity-Clients unterstützen (#706, PR #707)
+- **native** Bei fehlgeschlagenem lokalem Ressourcenlesen immer blockweise nachladen, Port-Erreichbarkeit in der Diagnose melden und durchgesickerte Umgebungs-Proxys für lokale Loopback-Anfragen umgehen (#649)
+- **accounts** Beim Lesen aus dem Linux-Schlüsselbund bei UTF-8-Dekodierungsfehlern automatisch auf rohe Byte-Anmeldedaten zurückfallen (#701, PR #705)
+- **accounts** Kontingentgruppen des Kontos bei der Modellverfügbarkeitsprüfung berücksichtigen, um Fehleinschätzungen zwischen Gruppen zu beheben (PR #700)
+- **ui** Begleit-Plugin-Panels im rechten Zusatzbereich erkennen und vom benachbarten Tab-Wechsel ausschließen, um unbeabsichtigtes Verdecken zu verhindern (#691, PR #696)
+- **composer** Automatisches Anhängen von eingefügtem Text bis 1 MB als `.txt`-Datei auch in SSH-Remote-Fenstern erlauben (#713, PR #716)
+- **proxy** Mehrere Platzhalter in `*.`-Regeln und Domains mit führendem Punkt in Proxy-Ausnahmen unterstützen (PR #699)
+- **plugins** Aktuelle Einzelrunden-Kontextnutzung und kumulierte Sitzungswerte für Begleit-Erweiterungen getrennt melden (#697, PR #698)
+
+### v2.20.8
+
+**Neue Funktionen**
+- **ui** Zeigt Statistiken pro Antwortrunde (Dauer, Token und Geschwindigkeit) am unteren Rand von `/btw`-Nebengesprächen an (PR #628)
+
+**Fehlerbehebungen**
+- **update** Ermöglicht es dem Hintergrunddienst, bei Inkompatibilität nach einem Client-Upgrade kompatible Updates derselben Hauptversion automatisch zu installieren, inklusive Rate-Limit-Abkühlung und Rollback-Schutz (PR #667)
+- **ui** Verhindert, dass sich das rechte Übersichts-Overlay beim Wechseln schmaler oder geteilter Fenster automatisch öffnet (#654, PR #664)
+- **sidebar** Behebt, dass Änderungen am Projekt-Chatlimit nicht greifen oder in lokalisierten Oberflächen fehlschlagen, und setzt geöffnete Projektgruppen bei Limitänderungen zurück (#671, PR #674)
+- **ssh** Lädt Frontend-Ressourcen über SSH und WSL2 in Blöcken, behält ursprüngliche Fehler bei und bündelt parallele Nutzungsabfragen mit engeren Zeitlimits (#636, #672, PR #686)
+- **wsl** Öffnet WSL2-Pfade über „Im Ordner anzeigen“ zuverlässig im Windows Explorer (#650)
+- **windows** Durchsucht umgeleitete Desktop-, Öffentliche und Autostart-Ordner nach Verknüpfungen, entfernt beim Wiederherstellen nur eigene Startparameter und repariert Subagent-Aufweckskripte (#547, PR #629, PR #690)
+- **macos** Verhindert, dass Desktop-Fenster mit geerbten SSH-Umgebungsvariablen aus dem Terminal als SSH-Remotesitzung eingestuft werden (PR #663)
+- **subagents** Stellt den automatischen Wechsel des Ausgabe-Token-Felds für OpenAI-kompatible Anbieter wieder her, sofern kein Feld fest vorgegeben ist (#680, PR #683)
+- **translation** Bricht parallele Anfragen bei einem Fehler in der KI-Batch-Übersetzung sofort ab und zählt alle Unicode-Buchstaben für thailändische, arabische und griechische Titel (#681, PR #684)
+- **sync** Behebt Filterfehler bei benutzerdefinierten ACP-Ordnern in der Mehrgeräte-Synchronisierung, Cooldown-Probleme beim Aktualisieren, Verbindungs-Wettläufe und Windows-Bereinigungsfehler bei Updates (#682, PR #685)
+- **i18n** Präzisiert missverständliche chinesische Worktree- und Chat-Menüeinträge, überarbeitet englische Texte und korrigiert Fallbacks sowie Pluralformen (PR #641, PR #642)
+- **perf** Gibt verwaiste Zeitmessungs-Elemente frei und bündelt häufige Chat-Ansichtsaktualisierungen gegen Ruckeln und Speicherzuwachs in langen Chats (#678)
+
+### v2.20.7
+
+**Fehlerbehebungen**
+- **native** Unterstützung für Antigravity 2.41.0 und 2.41.1 ergänzt, sodass Kurzinfos und Seitenleisten-Gesprächsliste nach dem Update wieder laden (#648, #660, PR #651, PR #653)
+- **stability** Wiederholtes Nachladen des Oberflächenskripts nach Kompatibilitätsfehlern gestoppt, um steigenden Speicherverbrauch und Abstürze zu vermeiden (#661, PR #662)
+- **perf** Leuchtrahmen im Eingabefeld pausiert beim Einklappen, außerhalb des Sichtbereichs oder ohne Fokus und hält die eingestellte Bildrate zur GPU-Entlastung ein (#625)
+
+<details>
+<summary>v2.20.6 / v2.20.0</summary>
+
 ### v2.20.6
 
 **Neue Funktionen**
@@ -350,9 +397,6 @@ Die folgenden Erweiterungen werden unabhängig von Community-Autoren gepflegt un
 
 **Fehlerbehebungen**
 - **native** Unterstützung für Antigravity 2.40.0. Nach dem Update erscheint die Plugin-Oberfläche wieder, statt beim Warten auf das Antigravity-Fenster hängen zu bleiben (#573, PR #591)
-
-<details>
-<summary>v2.20.3 / v2.20.0</summary>
 
 ### v2.20.3
 
