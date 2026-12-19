@@ -8,7 +8,7 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.41%2B-0f172a" height="20" alt="Antigravity 2.33-2.41+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.42%2B-0f172a" height="20" alt="Antigravity 2.33-2.42+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
   </p>
@@ -318,6 +318,27 @@ As extensões abaixo são mantidas e publicadas de forma independente por autore
 
 ## Registro de alterações
 
+### v2.20.11
+
+**Correções**
+- **pricing** Suporte a nomes de exibição Gemini sem "4" do Antigravity 2.42.0 e preço-base oficial integrado para Gemini Helium, corrigindo custos vazios e cálculos de cota travados (#763, PR #762)
+- **routing** Reconhecimento dos nomes Gemini sem "4" junto aos modelos de resposta correspondentes sem falsos alertas de família cruzada (#761, PR #762)
+- **accounts** Aplicação da mesma correspondência às travas de contas gratuitas e verificação de modelos suportados (PR #762)
+- **hooks** Desativação automática do hook de despertar quando os subagentes externos estão desativados, evitando abrir processos Node extras em chamadas MCP comuns (#757)
+- **i18n** Compatibilidade com os rótulos oficiais multilíngues de tempo de trabalho e ocultação do subtítulo do computador local na barra lateral do Antigravity 2.42.0
+
+### v2.20.10
+
+**Novidades**
+- **sidebar** Adicionada opção (desativada por padrão) para ocultar o sufixo "This computer" nos projetos e conversas locais da barra lateral esquerda, ampliando o espaço para os títulos (PR #755)
+- **plugins** Adicionado o Auto Skill (registro de aprendizados e gestão progressiva de Skills) ao diretório de extensões complementares da comunidade (PR #727)
+
+**Correções**
+- **linux** Suporte à renomeação do executável e do atalho no Linux para `antigravity-app` no Antigravity 2.42.0, mantendo a detecção e a recuperação de inicialização (#747, PR #754)
+- **preview** Corrigida falha na pré-visualização de documentos Office quando atributos entre aspas contêm o caractere `>` sem escape (PR #730)
+- **wsl** Corrigida a leitura de montagens de unidade no WSL quando não há delimitador de opções após a raiz da unidade (PR #737)
+- **update** Corrigida a comparação de versões que tratava strings inválidas como ordenação válida (PR #736)
+
 ### v2.20.9
 
 **Novos recursos**
@@ -335,6 +356,9 @@ As extensões abaixo são mantidas e publicadas de forma independente por autore
 - **composer** Permitir anexar automaticamente texto colado de até 1 MB como arquivo `.txt` em janelas SSH remotas (#713, PR #716)
 - **proxy** Suportar padrões com múltiplos curingas `*.` e domínios com ponto inicial nas regras de exceção de proxy (PR #699)
 - **plugins** Separar o uso de contexto do último turno do total acumulado da sessão para extensões complementares (#697, PR #698)
+
+<details>
+<summary>v2.20.8 / v2.20.0</summary>
 
 ### v2.20.8
 
@@ -361,9 +385,6 @@ As extensões abaixo são mantidas e publicadas de forma independente por autore
 - **native** Compatibilidade com Antigravity 2.41.0 e 2.41.1, corrigindo falhas nas dicas flutuantes e na lista de conversas da barra lateral que impediam a interface do plugin de carregar (#648, #660, PR #651, PR #653)
 - **stability** Interrompe a reinjeção repetida do script de interface após um erro de compatibilidade, evitando crescimento contínuo de memória e travamentos do cliente (#661, PR #662)
 - **perf** Pausa a borda luminosa do campo de entrada quando recolhido, fora da tela ou sem foco, e respeita a taxa de quadros configurada para reduzir o uso de GPU (#625)
-
-<details>
-<summary>v2.20.6 / v2.20.0</summary>
 
 ### v2.20.6
 

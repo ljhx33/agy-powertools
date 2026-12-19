@@ -8,7 +8,7 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT-Lizenz" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.41%2B-0f172a" height="20" alt="Antigravity 2.33-2.41+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.42%2B-0f172a" height="20" alt="Antigravity 2.33-2.42+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Plattform" />
   </p>
@@ -318,6 +318,27 @@ Die folgenden Erweiterungen werden unabhängig von Community-Autoren gepflegt un
 
 ## Changelog
 
+### v2.20.11
+
+**Fehlerbehebungen**
+- **pricing** Unterstützung für Antigravity 2.42.0 Gemini-Modellnamen ohne „4“ sowie integrierte Gemini-Helium-Referenzpreise, wodurch fehlende Kosten und blockierte Kontingentberechnungen behoben werden (#763, PR #762)
+- **routing** Erkennung von Gemini-Anzeigenamen ohne „4“ zusammen mit ihren passenden Antwortmodellen ohne falsche Fremdfamilien-Warnungen (#761, PR #762)
+- **accounts** Übernahme derselben Zuordnung für Free-Tier-Prüfungen und Kontokompatibilität (PR #762)
+- **hooks** Automatische Deaktivierung des Aufwach-Hooks bei abgeschalteten externen Subagenten, um unnötige Node-Starts bei regulären MCP-Aufrufen zu vermeiden (#757)
+- **i18n** Unterstützung der offiziellen mehrsprachigen Antigravity-2.42.0-Labels für Bearbeitungsdauer und das Ausblenden lokaler Rechnernamen in der Seitenleiste
+
+### v2.20.10
+
+**Neue Funktionen**
+- **sidebar** Neue Option (standardmäßig aus) zum Ausblenden des Suffixes „This computer“ bei lokalen Projekten und Chats in der linken Seitenleiste für mehr Titelbreite (PR #755)
+- **plugins** Auto Skill (Erfassen von Stolperfallen und schrittweise Skill-Verwaltung) zum Verzeichnis der Community-Begleiterweiterungen hinzugefügt (PR #727)
+
+**Fehlerbehebungen**
+- **linux** Anpassung an die Umbenennung der Linux-Programmdatei und Desktop-Verknüpfung in `antigravity-app` ab Antigravity 2.42.0, damit Erkennung und Startwiederherstellung weiter funktionieren (#747, PR #754)
+- **preview** Fehler in der Office-Vorschau behoben, wenn Dokumentattribute in Anführungszeichen ein nicht maskiertes `>` enthalten (PR #730)
+- **wsl** Fehlerhafte Zuordnung beim Auslesen von WSL-Laufwerkseinbindungen ohne nachfolgendes Optionstrennzeichen behoben (PR #737)
+- **update** Fehler beim Versionsvergleich behoben, durch den ungültige Versionsangaben als gültige Reihenfolge gewertet wurden (PR #736)
+
 ### v2.20.9
 
 **Neue Funktionen**
@@ -335,6 +356,9 @@ Die folgenden Erweiterungen werden unabhängig von Community-Autoren gepflegt un
 - **composer** Automatisches Anhängen von eingefügtem Text bis 1 MB als `.txt`-Datei auch in SSH-Remote-Fenstern erlauben (#713, PR #716)
 - **proxy** Mehrere Platzhalter in `*.`-Regeln und Domains mit führendem Punkt in Proxy-Ausnahmen unterstützen (PR #699)
 - **plugins** Aktuelle Einzelrunden-Kontextnutzung und kumulierte Sitzungswerte für Begleit-Erweiterungen getrennt melden (#697, PR #698)
+
+<details>
+<summary>v2.20.8 / v2.20.0</summary>
 
 ### v2.20.8
 
@@ -361,9 +385,6 @@ Die folgenden Erweiterungen werden unabhängig von Community-Autoren gepflegt un
 - **native** Unterstützung für Antigravity 2.41.0 und 2.41.1 ergänzt, sodass Kurzinfos und Seitenleisten-Gesprächsliste nach dem Update wieder laden (#648, #660, PR #651, PR #653)
 - **stability** Wiederholtes Nachladen des Oberflächenskripts nach Kompatibilitätsfehlern gestoppt, um steigenden Speicherverbrauch und Abstürze zu vermeiden (#661, PR #662)
 - **perf** Leuchtrahmen im Eingabefeld pausiert beim Einklappen, außerhalb des Sichtbereichs oder ohne Fokus und hält die eingestellte Bildrate zur GPU-Entlastung ein (#625)
-
-<details>
-<summary>v2.20.6 / v2.20.0</summary>
 
 ### v2.20.6
 

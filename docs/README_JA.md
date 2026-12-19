@@ -8,7 +8,7 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.41%2B-0f172a" height="20" alt="Antigravity 2.33-2.41+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.42%2B-0f172a" height="20" alt="Antigravity 2.33-2.42+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
   </p>
@@ -318,6 +318,27 @@ sh ./install.sh
 
 ## 変更履歴
 
+### v2.20.11
+
+**不具合修正**
+- **pricing** Antigravity 2.42.0 の「4」なし Gemini モデル名と組み込み Gemini Helium 公式基準単価に対応し、料金未表示とクォータ予算の計算不能を修正 (#763, PR #762)
+- **routing** 「4」なしの Gemini 表示名と対応する応答モデルを同一系統として認識し、異系統モデル誤判定を修正 (#761, PR #762)
+- **accounts** 「4」なしの Gemini モデル名を無料アカウント制限とモデル対応判定に適用 (PR #762)
+- **hooks** 外部サブエージェント無効時にウェイクアップフックを自動停止し、通常の MCP ツール呼び出しでの不要な Node 起動を解消 (#757)
+- **i18n** Antigravity 2.42.0 公式多言語の作業時間ラベルおよびサイドバーのローカル端末表記の非表示に対応
+
+### v2.20.10
+
+**新機能**
+- **sidebar** 左サイドバーのローカルプロジェクトや会話に付く「This computer」表記を隠すオプション（既定オフ）を追加し、プロジェクト名の表示幅を拡大 (PR #755)
+- **plugins** コミュニティ伴生拡張ディレクトリに Auto Skill（知見記録と段階的な Skill 管理）を追加 (PR #727)
+
+**不具合修正**
+- **linux** Antigravity 2.42.0 の Linux 版で実行ファイルとデスクトップ項目が `antigravity-app` に改名された変更に対応し、検出と起動復旧を修正 (#747, PR #754)
+- **preview** 引用符付きの文書属性値にエスケープされていない `>` が含まれると Office プレビューが失敗する不具合を修正 (PR #730)
+- **wsl** WSL ドライブマウント解析でドライブ直後に区切り文字がない場合の誤判定を修正 (PR #737)
+- **update** 無効なバージョン文字列を比較した際に新旧順序を誤判定する不具合を修正 (PR #736)
+
 ### v2.20.9
 
 **新機能**
@@ -335,6 +356,9 @@ sh ./install.sh
 - **composer** SSH リモートウィンドウでも 1 MB 以下の長文貼り付けを `.txt` 添付ファイルとして自動挿入可能に (#713, PR #716)
 - **proxy** プロキシ除外ルールで複数ワイルドカード付き `*.` と先頭ドット付きドメイン指定に対応 (PR #699)
 - **plugins** 連携拡張向けに直近ターンのコンテキスト使用量とセッション累計使用量を分離 (#697, PR #698)
+
+<details>
+<summary>v2.20.8 / v2.20.0</summary>
 
 ### v2.20.8
 
@@ -361,9 +385,6 @@ sh ./install.sh
 - **native** Antigravity 2.41.0 および 2.41.1 に対応し、アップデート後にツールチップやサイドバー会話一覧の連携が切れてプラグイン画面が読み込まれない不具合を修正 (#648, #660, PR #651, PR #653)
 - **stability** 互換性エラー発生後に画面スクリプトの再注入を繰り返さないようにし、読み込み失敗時のメモリ増加やクラッシュを防止 (#661, PR #662)
 - **perf** 入力欄の光る枠を折りたたみ時、画面外スクロール時、非フォーカス時に一時停止し、設定したフレームレート上限に従って GPU 負荷を低減 (#625)
-
-<details>
-<summary>v2.20.6 / v2.20.0</summary>
 
 ### v2.20.6
 

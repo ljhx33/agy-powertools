@@ -8,7 +8,7 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.41%2B-0f172a" height="20" alt="Antigravity 2.33-2.41+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.42%2B-0f172a" height="20" alt="Antigravity 2.33-2.42+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
   </p>
@@ -318,6 +318,27 @@ sh ./install.sh
 
 ## 변경 이력
 
+### v2.20.11
+
+**버그 수정**
+- **pricing** Antigravity 2.42.0의 숫자 4가 없는 Gemini 모델 이름과 내장 Gemini Helium 공식 기준 요금을 지원하여 비용 미표시 및 할당량 예산 계산 불가 문제 수정 (#763, PR #762)
+- **routing** 숫자 4가 없는 Gemini 표시 이름과 일치하는 응답 모델을 동일 계열로 인식하여 교차 계열 오탐 수정 (#761, PR #762)
+- **accounts** 숫자 4가 없는 Gemini 모델 이름을 무료 계정 제한 및 모델 지원 검사에 적용 (PR #762)
+- **hooks** 외부 서브에이전트 비활성화 시 깨우기 훅을 자동 중지하여 일반 MCP 도구 호출의 불필요한 Node 실행 제거 (#757)
+- **i18n** Antigravity 2.42.0 공식 다국어 작업 시간 라벨 및 사이드바 로컬 장치 부제목 숨김 호환성 지원
+
+### v2.20.10
+
+**새 기능**
+- **sidebar** 왼쪽 사이드바의 로컬 프로젝트와 대화에 표시되는 "This computer" 접미사를 숨기는 옵션(기본 꺼짐)을 추가해 제목 표시 공간을 확보 (PR #755)
+- **plugins** 커뮤니티 동반 확장 목록에 Auto Skill(시행착오 기록 및 점진적 Skill 관리) 추가 (PR #727)
+
+**버그 수정**
+- **linux** Antigravity 2.42.0에서 Linux 실행 파일과 데스크톱 항목이 `antigravity-app`으로 변경된 사항을 지원해 감지와 실행 복구가 정상 동작하도록 수정 (#747, PR #754)
+- **preview** 따옴표로 감싼 문서 속성에 이스케이프되지 않은 `>` 문자가 있을 때 Office 미리보기가 실패하는 문제 수정 (PR #730)
+- **wsl** WSL 드라이브 마운트 경로 분석 시 드라이브 루트 뒤에 옵션 구분자가 없는 경우 오인식하던 문제 수정 (PR #737)
+- **update** 잘못된 버전 문자열 비교 시 유효한 버전 순서로 오판하던 문제 수정 (PR #736)
+
 ### v2.20.9
 
 **새 기능**
@@ -335,6 +356,9 @@ sh ./install.sh
 - **composer** SSH 원격 창에서도 1 MB 이하의 긴 붙여넣기 텍스트를 `.txt` 첨부 파일로 자동 삽입할 수 있도록 개선 (#713, PR #716)
 - **proxy** 프록시 우회 규칙에서 다중 와일드카드 `*.` 및 점으로 시작하는 도메인 패턴 지원 (PR #699)
 - **plugins** 동반 확장용 통계에서 최근 단일 턴 컨텍스트 사용량과 전체 세션 누적 사용량을 분리 (#697, PR #698)
+
+<details>
+<summary>v2.20.8 / v2.20.0</summary>
 
 ### v2.20.8
 
@@ -361,9 +385,6 @@ sh ./install.sh
 - **native** Antigravity 2.41.0 및 2.41.1을 지원하여 업그레이드 후 툴팁과 사이드바 대화 목록 연동이 깨져 플러그인 화면이 열리지 않던 문제 수정 (#648, #660, PR #651, PR #653)
 - **stability** 호환성 오류 발생 후 화면 스크립트를 반복 재주입하지 않도록 중단해 플러그인 로드 실패 시 메모리 증가와 클라이언트 충돌을 방지 (#661, PR #662)
 - **perf** 입력창 발광 테두리가 접히거나 화면 밖으로 벗어나거나 포커스를 잃었을 때 렌더링을 일시 중지하고 설정된 애니메이션 프레임 속도를 적용해 GPU 사용량 절감 (#625)
-
-<details>
-<summary>v2.20.6 / v2.20.0</summary>
 
 ### v2.20.6
 

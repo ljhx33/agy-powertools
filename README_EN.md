@@ -8,7 +8,7 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.41%2B-0f172a" height="20" alt="Antigravity 2.33-2.41+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.42%2B-0f172a" height="20" alt="Antigravity 2.33-2.42+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
   </p>
@@ -318,6 +318,27 @@ The extensions below are maintained and published independently by community aut
 
 ## Changelog
 
+### v2.20.11
+
+**Bug Fixes**
+- **pricing** Support Antigravity 2.42.0 Gemini element display names without "4" and include built-in Gemini Helium official baseline pricing, fixing blank costs and stalled quota budget estimates (#763, PR #762)
+- **routing** Recognize non-4 Gemini element display names alongside their matching backend response models so requests and turn summaries are no longer flagged as cross-family mismatches (#761, PR #762)
+- **accounts** Apply the same non-4 Gemini element model matching to free-tier guards and account model capability checks (PR #762)
+- **hooks** Disable the external wakeup hook whenever External Subagents is turned off so ordinary MCP tool calls avoid spawning an extra Node process (#757)
+- **i18n** Support Antigravity 2.42.0 official localized "Worked for" duration labels and local machine sidebar subtitles across languages
+
+### v2.20.10
+
+**Features**
+- **sidebar** Add an opt-in setting (off by default) to hide the "This computer" label suffix on local projects and chats in the left sidebar to reclaim title width (PR #755)
+- **plugins** Add Auto Skill (pitfall capture and progressive Skill management) to the community companion extension directory (PR #727)
+
+**Bug Fixes**
+- **linux** Support Antigravity 2.42.0 renaming the Linux binary and desktop entry to `antigravity-app` so launcher detection and recovery keep working (#747, PR #754)
+- **preview** Fix Office document preview failing when quoted document attributes contain unescaped `>` characters (PR #730)
+- **wsl** Fix WSL drive mount parsing misreading drive roots when no option delimiter follows (PR #737)
+- **update** Fix version comparisons treating invalid version strings as valid ordering matches (PR #736)
+
 ### v2.20.9
 
 **Features**
@@ -335,6 +356,9 @@ The extensions below are maintained and published independently by community aut
 - **composer** Allow auto-attaching pasted text up to 1 MB as a `.txt` attachment in SSH remote windows (#713, PR #716)
 - **proxy** Support multi-wildcard `*.` and leading-dot domain patterns in proxy bypass rules (PR #699)
 - **plugins** Separate single-turn latest context usage from cumulative session totals for companion extensions (#697, PR #698)
+
+<details>
+<summary>v2.20.8 / v2.20.0</summary>
 
 ### v2.20.8
 
@@ -361,9 +385,6 @@ The extensions below are maintained and published independently by community aut
 - **native** Support Antigravity 2.41.0 and 2.41.1, fixing broken tooltip and sidebar conversation list integration that prevented the plugin UI from loading after upgrading (#648, #660, PR #651, PR #653)
 - **stability** Stop repeatedly reinjecting the UI script after a compatibility failure, preventing client memory from growing or crashing when the plugin cannot load (#661, PR #662)
 - **perf** Pause composer glow-border rendering when collapsed, scrolled offscreen or unfocused, and honor the configured animation frame rate to reduce GPU usage (#625)
-
-<details>
-<summary>v2.20.6 / v2.20.0</summary>
 
 ### v2.20.6
 

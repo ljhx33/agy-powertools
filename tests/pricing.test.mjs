@@ -524,3 +524,36 @@ test('Issue #264: estimateCacheSavingsUsd computes cache savings respecting pric
   assert.equal(estimateCacheSavingsUsd([{ model: 'Unknown', cacheReadTokens: 500_000 }], rates), 0);
   assert.equal(estimateCacheSavingsUsd([{ model: 'Gemini 4 Neon', cacheReadTokens: 0 }], rates), 0);
 });
+
+test('estimateCost falls back bidirectionally between gemini-<name> and gemini-4-<name> while preferring direct matches', () => {
+  const rates = [
+    { model: 'gemini-4-neon', input: 3, cache: 0.15, output: 15 },
+    { model: 'gemini-4-carbon', input: 4, cache: 0.2, output: 20 },
+    { model: 'gemini-4-hydrogen', input: 1.5, cache: 0.075, output: 7.5 },
+    { model: 'gemini-helium', input: 1.5, cache: 0.075, output: 7.5 }
+  ];
+  const oneMInput = model => ({ model, inputTokens: 1_000_000, cacheReadTokens: 0, outputTokens: 0 });
+  assert.equal(estimateCost(oneMInput('Gemini Neon (XHigh)'), rates), 3);
+  assert.equal(estimateCost(oneMInput('Gemini Carbon (High)'), rates), 4);
+  assert.equal(estimateCost(oneMInput('Gemini Hydrogen (High)'), rates), 1.5);
+  assert.equal(estimateCost(oneMInput('Gemini Helium (XHigh)'), rates), 1.5);
+  assert.equal(estimateCost(oneMInput('Gemini 4 Helium (XHigh)'), rates), 1.5);
+  assert.equal(estimateCost(oneMInput('Orchestrator (Helium)'), rates), 1.5);
+  assert.equal(estimateCost(oneMInput('Gemini Krypton (XHigh)'), rates), null);
+
+  // Direct non-4 rate must take precedence over gemini-4-* when both exist.
+  const withDirectNeon = [{ model: 'gemini-neon', input: 2, cache: 0.1, output: 10 }, ...rates];
+  assert.equal(estimateCost(oneMInput('Gemini Neon (XHigh)'), withDirectNeon), 2);
+
+  // Built-in baseline snapshot must price Gemini Helium out of the box (Issue #763) and non-4 Carbon/Neon/Hydrogen.
+  const dir = mkdtempSync(join(tmpdir(), 'agy-helium-baseline-'));
+  try {
+    const snapRates = createPricingStore(dir).get().rates;
+    assert.equal(estimateCost(oneMInput('Gemini Helium (XHigh)'), snapRates), 1.5);
+    assert.equal(estimateCost(oneMInput('Gemini 4 Helium (XHigh)'), snapRates), 1.5);
+    assert.equal(estimateCost(oneMInput('Gemini Carbon (High)'), snapRates, { pricingMode: 'standard' }), 4);
+    assert.equal(estimateCost(oneMInput('Gemini Neon (XHigh)'), snapRates), 3);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});

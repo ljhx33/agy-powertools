@@ -8,7 +8,7 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.41%2B-0f172a" height="20" alt="Antigravity 2.33-2.41+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.42%2B-0f172a" height="20" alt="Antigravity 2.33-2.42+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
   </p>
@@ -318,6 +318,27 @@ sh ./install.sh
 
 ## 更新日志
 
+### v2.20.11
+
+**问题修复**
+- **pricing** 兼容 Antigravity 2.42.0 去掉版本号 4 的 Gemini 模型展示名，并内置 Gemini Helium 官方参考价格，修复费用显示为空及额度预算无法计算的问题 (#763, PR #762)
+- **routing** 同步识别不含 4 的 Gemini 模型展示名与对应的实际返回模型，修复请求记录与单轮统计误报「异族返回」的问题 (#761, PR #762)
+- **accounts** 无 4 版本号的 Gemini 模型同步接入免费账号切号与可用模型能力判断 (PR #762)
+- **hooks** 关闭外部子智能体时自动停用唤醒钩子，避免普通 MCP 工具调用额外启动后台进程 (#757)
+- **i18n** 兼容 Antigravity 2.42.0 官方多语言下的「处理用时 / 已工作」计时标签与侧栏「此计算机 / 這台電腦」等本机后缀隐藏
+
+### v2.20.10
+
+**新功能**
+- **sidebar** 新增隐藏左侧边栏中「This computer / 本机」标签后缀的开关（默认关闭），为本地项目标题留出更多显示宽度 (PR #755)
+- **plugins** 社区伴生扩展目录新增 Auto Skill（踩坑沉淀与渐进式 Skill 管理） (PR #727)
+
+**问题修复**
+- **linux** 适配 Antigravity 2.42.0 在 Linux 上将可执行文件与桌面入口更名为 `antigravity-app` 的变更，修复更新后无法识别并启动的问题 (#747, PR #754)
+- **preview** 修复 Office 文档预览在文档属性值中包含未转义 `>` 字符时解析失败的问题 (PR #730)
+- **wsl** 修复 WSL 磁盘挂载路径解析在驱动器盘符后缺少选项分隔符时的误匹配问题 (PR #737)
+- **update** 修复版本号比较在遇到无效版本号时可能误判新旧顺序的问题 (PR #736)
+
 ### v2.20.9
 
 **新功能**
@@ -335,6 +356,9 @@ sh ./install.sh
 - **composer** SSH 远端窗口支持将 1 MB 以内的长粘贴文本直接转为 `.txt` 附件插入输入框 (#713, PR #716)
 - **proxy** 代理跳过规则支持包含多个通配符的 `*.` 与前导点域名匹配 (PR #699)
 - **plugins** 区分单轮最近上下文用量与整段会话累计用量，修正伴生扩展读取上下文统计时的偏差 (#697, PR #698)
+
+<details>
+<summary>v2.20.8 / v2.20.0</summary>
 
 ### v2.20.8
 
@@ -361,9 +385,6 @@ sh ./install.sh
 - **native** 适配 Antigravity 2.41.0 与 2.41.1，修复升级后悬浮提示与侧栏对话列表入口失效、插件界面无法加载的问题 (#648, #660, PR #651, PR #653)
 - **stability** 遇到版本不兼容时停止后台反复重装界面脚本，避免插件界面无法加载后导致客户端内存持续上涨甚至崩溃 (#661, PR #662)
 - **perf** 输入框流光边框在面板收起、滚动移出视野或窗口失焦时暂停渲染，并按设定的动画帧率限频以降低 GPU 占用 (#625)
-
-<details>
-<summary>v2.20.6 / v2.20.0</summary>
 
 ### v2.20.6
 

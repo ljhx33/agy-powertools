@@ -8,7 +8,7 @@
     <a href="https://github.com/WhiteBr1ck/agy-powertools/releases"><img src="https://img.shields.io/github/v/release/WhiteBr1ck/agy-powertools?label=Release&color=2563eb" height="20" alt="Release" /></a>
     <a href="https://github.com/WhiteBr1ck/agy-powertools/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/WhiteBr1ck/agy-powertools/ci.yml?label=CI" height="20" alt="CI" /></a>
     <a href="../LICENSE"><img src="https://img.shields.io/github/license/WhiteBr1ck/agy-powertools?label=License&color=16a34a" height="20" alt="MIT License" /></a>
-    <img src="https://img.shields.io/badge/Antigravity-2.33--2.41%2B-0f172a" height="20" alt="Antigravity 2.33-2.41+" />
+    <img src="https://img.shields.io/badge/Antigravity-2.33--2.42%2B-0f172a" height="20" alt="Antigravity 2.33-2.42+" />
     <img src="https://img.shields.io/badge/Node.js-%3E%3D22.13-339933" height="20" alt="Node.js >= 22.13" />
     <img src="https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20WSL2-475569" height="20" alt="Platform" />
   </p>
@@ -318,6 +318,27 @@ Các tiện ích dưới đây do tác giả cộng đồng duy trì và phát h
 
 ## Lịch sử phiên bản
 
+### v2.20.11
+
+**Sửa lỗi**
+- **pricing** Hỗ trợ tên hiển thị mô hình Gemini không có số 4 trên Antigravity 2.42.0 và tích hợp sẵn giá chuẩn Gemini Helium, khắc phục lỗi trống chi phí và không tính được ngân sách hạn mức (#763, PR #762)
+- **routing** Nhận diện tên Gemini không có số 4 cùng mô hình phản hồi tương ứng để không báo nhầm khác dòng mô hình (#761, PR #762)
+- **accounts** Áp dụng cùng quy tắc khớp tên cho kiểm tra gói miễn phí và khả năng hỗ trợ mô hình của tài khoản (PR #762)
+- **hooks** Tự động tắt hook đánh thức khi tắt tác nhân phụ ngoài để tránh khởi chạy thừa Node trong các lệnh gọi MCP thông thường (#757)
+- **i18n** Tương thích với nhãn thời lượng xử lý đa ngôn ngữ chính thức của Antigravity 2.42.0 và ẩn phụ đề máy cục bộ trên thanh bên
+
+### v2.20.10
+
+**Tính năng mới**
+- **sidebar** Thêm tùy chọn (mặc định tắt) ẩn hậu tố "This computer" ở tiêu đề dự án và phụ đề hội thoại cục bộ trên thanh bên trái để tăng độ rộng hiển thị tên dự án (PR #755)
+- **plugins** Bổ sung Auto Skill (ghi nhận kinh nghiệm xử lý lỗi và quản lý Skill theo từng bước) vào danh mục tiện ích cộng đồng (PR #727)
+
+**Sửa lỗi**
+- **linux** Hỗ trợ Antigravity 2.42.0 đổi tên tệp thực thi và mục desktop trên Linux thành `antigravity-app` để việc nhận diện và khôi phục khởi chạy hoạt động bình thường (#747, PR #754)
+- **preview** Sửa lỗi xem trước tài liệu Office bị thất bại khi thuộc tính trong dấu ngoặc kép chứa ký tự `>` chưa thoát (PR #730)
+- **wsl** Sửa lỗi phân tích điểm gắn ổ đĩa WSL nhận nhầm khi không có dấu phân tách tùy chọn sau gốc ổ đĩa (PR #737)
+- **update** Sửa lỗi so sánh phiên bản xử lý nhầm chuỗi phiên bản không hợp lệ thành thứ tự hợp lệ (PR #736)
+
 ### v2.20.9
 
 **Tính năng mới**
@@ -335,6 +356,9 @@ Các tiện ích dưới đây do tác giả cộng đồng duy trì và phát h
 - **composer** Cho phép tự động đính kèm văn bản dán tối đa 1 MB thành tệp `.txt` trong cửa sổ SSH từ xa (#713, PR #716)
 - **proxy** Hỗ trợ mẫu nhiều ký tự đại diện `*.` và tên miền bắt đầu bằng dấu chấm trong quy tắc bỏ qua proxy (PR #699)
 - **plugins** Tách riêng dung lượng ngữ cảnh của lượt gần nhất khỏi tổng tích lũy cả phiên cho các tiện ích đồng hành (#697, PR #698)
+
+<details>
+<summary>v2.20.8 / v2.20.0</summary>
 
 ### v2.20.8
 
@@ -361,9 +385,6 @@ Các tiện ích dưới đây do tác giả cộng đồng duy trì và phát h
 - **native** Hỗ trợ Antigravity 2.41.0 và 2.41.1, khắc phục lỗi chú thích nổi và danh sách hội thoại thanh bên khiến giao diện tiện ích không tải được sau khi nâng cấp (#648, #660, PR #651, PR #653)
 - **stability** Dừng nạp lại kịch bản giao diện liên tục khi gặp lỗi tương thích, tránh tình trạng bộ nhớ tăng dần hoặc ứng dụng bị thoát đột ngột (#661, PR #662)
 - **perf** Tạm dừng vẽ viền sáng khung nhập khi thu gọn, cuộn ra khỏi màn hình hoặc mất tiêu điểm, đồng thời tuân thủ tốc độ khung hình đã cấu hình để giảm tải GPU (#625)
-
-<details>
-<summary>v2.20.6 / v2.20.0</summary>
 
 ### v2.20.6
 
